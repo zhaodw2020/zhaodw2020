@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医院住院部运行流程 — 大厅展示</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --primary-light: #2c5f8a;
+    --accent: #0d9488;
+    --accent-light: #14b8a6;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-dim: #64748b;
+    --border: #e2e8f0;
+    --badge-blue: #dbeafe;
+    --badge-teal: #ccfbf1;
+    --badge-amber: #fef3c7;
+    --badge-red: #fee2e2;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.10);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #e8f0f8 0%, #f0f4f8 30%, #f8fafc 60%, #eaf5f4 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 60px;
+    overflow-x: hidden;
+  }
+
+  /* Background decoration */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -300px;
+    right: -200px;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(13,148,136,0.04) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -250px;
+    left: -150px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(44,95,138,0.04) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .main-container {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Header ─────────────────────────── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(26,58,92,0.2);
+  }
+  .header-titles {
+    display: flex;
+    flex-direction: column;
+  }
+  .header-titles h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+  .header-titles span {
+    font-size: 15px;
+    color: var(--text-dim);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+  .header-time {
+    margin-left: auto;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    line-height: 1.2;
+  }
+  .header-time .date {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  /* ── Navigation Tabs ──────────────── */
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 6px;
+    box-shadow: var(--shadow);
+  }
+  .nav-tab {
+    padding: 12px 20px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .nav-tab:hover {
+    color: var(--text);
+    background: #f1f5f9;
+  }
+  .nav-tab.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(26,58,92,0.25);
+  }
+  .nav-tab .tab-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    font-size: 12px;
+    border-radius: 6px;
+    text-align: center;
+    margin-right: 6px;
+    font-weight: 700;
+  }
+  .nav-tab .tab-num { background: rgba(0,0,0,0.06); }
+  .nav-tab.active .tab-num { background: rgba(255,255,255,0.2); }
+
+  /* ── Content Area ─────────────────── */
+  .content-area {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 40px 44px;
+    min-height: 520px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .module-subtitle {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 32px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Flow Cards ───────────────────── */
+  .flow-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .flow-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: box-shadow 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .flow-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .flow-card:nth-child(1)  { animation-delay: 0.05s; }
+  .flow-card:nth-child(2)  { animation-delay: 0.10s; }
+  .flow-card:nth-child(3)  { animation-delay: 0.15s; }
+  .flow-card:nth-child(4)  { animation-delay: 0.20s; }
+  .flow-card:nth-child(5)  { animation-delay: 0.25s; }
+  .flow-card:nth-child(6)  { animation-delay: 0.30s; }
+  .flow-card:nth-child(7)  { animation-delay: 0.35s; }
+  .flow-card:nth-child(8)  { animation-delay: 0.40s; }
+
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flow-card .card-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 10px;
+  }
+  .flow-card .card-step.step-blue  { background: var(--primary-light); }
+  .flow-card .card-step.step-teal  { background: var(--accent); }
+  .flow-card .card-step.step-amber { background: #d97706; }
+  .flow-card .card-step.step-red   { background: #dc2626; }
+
+  .flow-card .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .flow-card .card-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Card color accents */
+  .flow-card.accent-left::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+  }
+  .flow-card.accent-blue::before  { background: var(--primary-light); }
+  .flow-card.accent-teal::before  { background: var(--accent); }
+  .flow-card.accent-amber::before { background: #d97706; }
+  .flow-card.accent-red::before   { background: #dc2626; }
+
+  /* ── Sub-section style (for modules with sub-groups) ── */
+  .sub-section {
+    margin-bottom: 28px;
+  }
+  .sub-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Progress Bar ─────────────────── */
+  .progress-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.1s linear;
+    width: 0%;
+  }
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .progress-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.4s;
+    cursor: pointer;
+  }
+  .progress-dot.active { background: var(--accent); }
+
+  .pause-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .pause-btn:hover { background: #f1f5f9; color: var(--text); }
+
+  .page-current {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    min-width: 40px;
+    text-align: center;
+  }
+
+  /* ── Responsive ───────────────────── */
+  @media (max-width: 1024px) {
+    body { padding: 20px; }
+    .header-titles h1 { font-size: 22px; }
+    .header-time { font-size: 20px; }
+    .content-area { padding: 24px 20px; min-height: auto; }
+    .flow-cards { grid-template-columns: 1fr; }
+    .nav-tab { font-size: 13px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="main-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-icon">🏥</div>
+    <div class="header-titles">
+      <h1>医院住院部运行流程</h1>
+      <span>HOSPITAL INPATIENT WORKFLOW SYSTEM</span>
+    </div>
+    <div class="header-time">
+      <div id="clock">00:00</div>
+      <div class="date" id="dateStr">----年--月--日 星期-</div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-tabs" id="navTabs"></nav>
+
+  <!-- Content -->
+  <main class="content-area" id="contentArea"></main>
+
+  <!-- Progress -->
+  <div class="progress-area" id="progressArea">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-dots" id="progressDots"></div>
+    <span class="page-current" id="pageIndicator">1 / 6</span>
+    <button class="pause-btn" id="pauseBtn" title="暂停/播放">⏯</button>
+  </div>
+</div>
+
+<script>
+// ─── Module Data ────────────────────────────────────────────────────
+const modules = [
+  {
+    id: 'admission',
+    title: '一、入院办理全流程',
+    subtitle: '从接诊到医嘱执行 · 8 个标准步骤',
+    cards: [
+      {step:1, color:'blue',  title:'接诊开单',     desc:'门诊/急诊医师接诊，明确收治指征，开具住院通知单，注明病区、诊断、收治理由。'},
+      {step:2, color:'blue',  title:'入院登记',     desc:'患者持住院证、身份证、医保卡到收费处办理，录入信息、医保类型及联系方式。'},
+      {step:3, color:'blue',  title:'费用预缴',     desc:'按科室标准缴纳住院押金，打印缴费凭证，完成医保联网备案及异地审核。'},
+      {step:4, color:'teal',  title:'病区入科',     desc:'前往住院病区，护士站核对信息，安排床位，发放床头卡、饮食卡、陪护证。'},
+      {step:5, color:'teal',  title:'护理入院处置',  desc:'测量生命体征、身高体重，完成护理评估、压疮/跌倒风险评估及过敏史排查。'},
+      {step:6, color:'teal',  title:'医师接诊问诊',  desc:'主管住院医师床边问诊、体格检查，采集病史，完善入院病历书写。'},
+      {step:7, color:'amber', title:'制定诊疗计划',  desc:'上级医师研判病情，确定检查项目、治疗方案、饮食及护理级别。'},
+      {step:8, color:'amber', title:'医嘱执行',     desc:'护士核对医嘱，安排抽血、送检、心电图、胸片、彩超等基础入院检查。'},
+    ],
+  },
+  {
+    id: 'daily',
+    title: '二、住院日常诊疗流程',
+    subtitle: '三级查房 · 检查流转 · 治疗实施 · 会诊制度',
+    subSections: [
+      {
+        name: '三级查房制度',
+        cards: [
+          {step:1, color:'blue',  title:'住院医师查房',   desc:'每日早晚查房，观察症状变化、饮食睡眠、用药反应，实时记录病程。'},
+          {step:2, color:'teal',  title:'主治医师查房',   desc:'每日固定时段，审核诊疗方案，评估检查结果，调整用药和细化治疗。'},
+          {step:3, color:'amber', title:'主任/副主任查房', desc:'每周固定查房，针对疑难危重、疗效不佳患者进行病情研判和最终决策。'},
+        ],
+      },
+      {
+        name: '辅助检查流转',
+        cards: [
+          {step:1, color:'blue', title:'开具检查医嘱',  desc:'医师开具检验、影像、病理、功能检查医嘱。'},
+          {step:2, color:'teal', title:'预约通知患者',  desc:'护士统一预约，通知检查时间及注意事项。'},
+          {step:3, color:'amber',title:'陪同完成检查',  desc:'护工/家属陪同前往医技科室。'},
+          {step:4, color:'red',  title:'结果判读处置',  desc:'结果传回病区，医师及时判读，异常结果第一时间告知患者。'},
+        ],
+      },
+    ],
+    treatments: ['口服药/静脉输液/皮下注射按时执行，三查八对', '吸氧/雾化/心电监护/营养支持等对症干预', '理疗/康复/介入/靶向免疫等专科处置', '危重24h监护，普通定时监测，异常立即上报'],
+    consult: '本科室无法确诊 → 发起院内会诊 → 急危重症紧急会诊 → 复杂病例MDT多学科会诊 → 疑难可申请院外远程会诊',
+  },
+  {
+    id: 'surgery',
+    title: '三、住院手术诊疗详细流程',
+    subtitle: '从术前评估到术后康复 · 8 步手术路径',
+    cards: [
+      {step:1, color:'blue',  title:'术前全面评估', desc:'完善全套检查，评估心肺、肝肾、凝血功能，排除手术禁忌。'},
+      {step:2, color:'blue',  title:'术前谈话知情', desc:'主刀医师讲解手术方式、目的、风险、并发症、预后，签署知情同意书。'},
+      {step:3, color:'teal',  title:'术前准备',     desc:'禁食禁水、皮肤备皮、肠道准备、术前用药、心理疏导，确定手术时间与次序。'},
+      {step:4, color:'teal',  title:'手术室交接',   desc:'病区护士核对患者信息、病历、影像、术中用物，安全转运并与手术室交接。'},
+      {step:5, color:'amber', title:'术中实施手术', desc:'麻醉实施、手术操作、术中生命体征监护，完成手术全过程。'},
+      {step:6, color:'amber', title:'术后复苏观察', desc:'手术结束入麻醉复苏室，清醒平稳后转回住院病区。'},
+      {step:7, color:'red',   title:'术后病区监护', desc:'重点监测生命体征、伤口渗血、引流管通畅，落实镇痛、抗感染治疗。'},
+      {step:8, color:'red',   title:'术后康复管理', desc:'逐步恢复饮食、下床活动，定期换药，预防感染，评估恢复进度。'},
+    ],
+  },
+  {
+    id: 'emergency',
+    title: '四、危急重症应急处置流程',
+    subtitle: '5 步应急响应机制 · 快速识别 · 规范处置',
+    cards: [
+      {step:1, color:'red',   title:'识别呼救', desc:'患者突发胸痛、呼吸困难、休克、高热惊厥、意识障碍等急症，护士第一时间呼救医师。'},
+      {step:2, color:'red',   title:'启动抢救', desc:'立即实施吸氧、心肺复苏、建立静脉通路、心电监护等急救措施。'},
+      {step:3, color:'amber', title:'明确病因', desc:'快速完善急诊检查，明确危急病因，对症紧急用药、紧急手术干预。'},
+      {step:4, color:'teal',  title:'医患沟通', desc:'及时告知家属病危情况，下达病危通知书，做好全程沟通记录。'},
+      {step:5, color:'blue',  title:'平稳转归', desc:'病情平稳后转入普通病房继续治疗，完整书写抢救记录，归档备查。'},
+    ],
+  },
+  {
+    id: 'discharge',
+    title: '五、出院全流程',
+    subtitle: '从评估到随访 · 7 步安全离院路径',
+    cards: [
+      {step:1, color:'blue',  title:'出院评估',     desc:'主管医师评估症状消失、指标恢复、病情稳定，达到出院标准，确定出院时间。'},
+      {step:2, color:'blue',  title:'出院医嘱开具',  desc:'开具出院带药、居家用药方案、饮食禁忌、功能锻炼方案及日常注意事项。'},
+      {step:3, color:'teal',  title:'文书整理',     desc:'完成出院小结、出院诊断证明、门诊复查计划、病假证明等全套医疗文书。'},
+      {step:4, color:'teal',  title:'出院健康宣教',  desc:'责任护士讲解居家护理要点、用药规范、不良反应识别及应急处理方式。'},
+      {step:5, color:'amber', title:'费用结算',     desc:'前往收费处核对总费用、自费项目、医保报销金额，完成结算，打印清单。'},
+      {step:6, color:'amber', title:'病区办结',     desc:'退还公用物品，护士办理退床手续，整理患者个人物品。'},
+      {step:7, color:'red',   title:'离院随访',     desc:'告知复查时间、项目、科室，建立随访台账，后期电话回访康复情况。'},
+    ],
+  },
+  {
+    id: 'admin',
+    title: '六、住院部后勤与行政管理流程',
+    subtitle: '7 大管理职能 · 保障临床高效运转',
+    cards: [
+      {step:1, color:'blue',  title:'床位管理',     desc:'统筹全院床位周转，调控空床、加床、转科、转院，优化床位使用率。'},
+      {step:2, color:'blue',  title:'物资药品管理',  desc:'病区药房领药、耗材申领、急救药品清点备用，定期盘点保障供应。'},
+      {step:3, color:'teal',  title:'院感管控',     desc:'病房每日消杀、床单定时更换、医疗垃圾分类处置、手卫生管理、传染病分区管控。'},
+      {step:4, color:'teal',  title:'医患沟通管理',  desc:'日常病情告知、费用明细告知、矛盾纠纷疏导，做好投诉接待与处置。'},
+      {step:5, color:'amber', title:'医疗质控',     desc:'每日运行病历质控、合理用药审核、诊疗流程督查，规范医疗行为。'},
+      {step:6, color:'amber', title:'陪护探视管理',  desc:'严格管控陪护人数、固定陪护人员，限定探视时间，维护病区秩序。'},
+      {step:7, color:'red',   title:'转运转诊',     desc:'院内科室转运、上下级医院双向转诊规范化交接，保障转运全程安全。'},
+    ],
+  },
+];
+
+// ─── State ──────────────────────────────────────────────────────────
+let currentIndex = 0;
+let paused = false;
+let progressTimer = null;
+let progressStart = 0;
+const INTERVAL = 8000; // 8 seconds per module
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+function getStepColorClass(i) {
+  const map = ['blue', 'blue', 'teal', 'teal', 'amber', 'amber', 'red', 'red'];
+  return map[i] || 'blue';
+}
+
+// ─── Render ─────────────────────────────────────────────────────────
+function buildNav() {
+  const nav = document.getElementById('navTabs');
+  nav.innerHTML = modules.map((m, i) => {
+    const labels = ['入院办理', '日常诊疗', '手术流程', '危急重症', '出院流程', '后勤管理'];
+    return `<button class="nav-tab${i === currentIndex ? ' active' : ''}" data-index="${i}">
+      <span class="tab-num">${i + 1}</span>${labels[i]}
+    </button>`;
+  }).join('');
+}
+
+function buildContent() {
+  const m = modules[currentIndex];
+  let html = `<div class="module-title">${m.title}</div>
+              <div class="module-subtitle">${m.subtitle}</div>`;
+
+  if (m.cards) {
+    html += '<div class="flow-cards">';
+    m.cards.forEach((c, i) => {
+      const accent = getStepColorClass(i);
+      html += `
+        <div class="flow-card accent-left accent-${accent}">
+          <div class="card-step step-${accent}">${String(c.step).padStart(2,'0')}</div>
+          <div class="card-title">${c.title}</div>
+          <div class="card-desc">${c.desc}</div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (m.subSections) {
+    m.subSections.forEach(ss => {
+      html += `<div class="sub-section">
+        <div class="sub-section-title">${ss.name}</div>
+        <div class="flow-cards">`;
+      ss.cards.forEach((c, i) => {
+        const accent = getStepColorClass(i);
+        html += `
+          <div class="flow-card accent-left accent-${accent}">
+            <div class="card-step step-${accent}">${String(c.step).padStart(2,'0')}</div>
+            <div class="card-title">${c.title}</div>
+            <div class="card-desc">${c.desc}</div>
+          </div>`;
+      });
+      html += '</div></div>';
+    });
+  }
+
+  if (m.treatments) {
+    html += '<div class="sub-section"><div class="sub-section-title">临床治疗实施</div><div class="flow-cards">';
+    m.treatments.forEach((t, i) => {
+      html += `<div class="flow-card accent-left accent-teal">
+        <div class="card-step step-teal">${String(i+1).padStart(2,'0')}</div>
+        <div class="card-desc">${t}</div>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+
+  if (m.consult) {
+    html += `<div class="sub-section">
+      <div class="sub-section-title">会诊流程</div>
+      <div class="flow-card accent-left accent-amber" style="opacity:1;transform:none;">
+        <div class="card-desc" style="font-size:15px;line-height:1.8;">${m.consult}</div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('contentArea').innerHTML = html;
+}
+
+function buildDots() {
+  const dots = document.getElementById('progressDots');
+  dots.innerHTML = modules.map((_, i) =>
+    `<span class="progress-dot${i === currentIndex ? ' active' : ''}" data-index="${i}"></span>`
+  ).join('');
+}
+
+function updateNavActive() {
+  document.querySelectorAll('.nav-tab').forEach((tab, i) => {
+    tab.classList.toggle('active', i === currentIndex);
+  });
+  document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === currentIndex);
+  });
+  document.getElementById('pageIndicator').textContent = `${currentIndex + 1} / ${modules.length}`;
+}
+
+function renderAll() {
+  buildNav();
+  buildContent();
+  buildDots();
+  updateNavActive();
+  startProgress();
+}
+
+// ─── Progress Bar ────────────────────────────────────────────────────
+function startProgress() {
+  if (progressTimer) cancelAnimationFrame(progressTimer);
+  const bar = document.getElementById('progressFill');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  progressStart = performance.now();
+
+  function tick(now) {
+    const elapsed = now - progressStart;
+    const pct = Math.min(100, (elapsed / INTERVAL) * 100);
+    bar.style.width = pct + '%';
+    if (pct < 100 && !paused) {
+      progressTimer = requestAnimationFrame(tick);
+    } else if (pct >= 100) {
+      nextModule();
+    }
+  }
+  progressTimer = requestAnimationFrame(tick);
+}
+
+function goToModule(index) {
+  currentIndex = index;
+  renderAll();
+}
+
+function nextModule() {
+  currentIndex = (currentIndex + 1) % modules.length;
+  renderAll();
+}
+
+function prevModule() {
+  currentIndex = (currentIndex - 1 + modules.length) % modules.length;
+  renderAll();
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? '▶' : '⏯';
+  if (!paused) startProgress();
+}
+
+// ─── Events ──────────────────────────────────────────────────────────
+document.getElementById('navTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.nav-tab');
+  if (!tab) return;
+  goToModule(parseInt(tab.dataset.index));
+});
+
+document.getElementById('progressDots').addEventListener('click', e => {
+  const dot = e.target.closest('.progress-dot');
+  if (!dot) return;
+  goToModule(parseInt(dot.dataset.index));
+});
+
+document.getElementById('pauseBtn').addEventListener('click', togglePause);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextModule();
+  if (e.key === 'ArrowLeft') prevModule();
+  if (e.key === ' ' || e.key === 'p') { e.preventDefault(); togglePause(); }
+});
+
+// ─── Clock ───────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const days = ['日','一','二','三','四','五','六'];
+  document.getElementById('dateStr').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${days[now.getDay()]}`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ─── Start ───────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>

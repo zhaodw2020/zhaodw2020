@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目展示 — 工作区总览</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface-hover: #1a2332;
+    --border: #1e2d3d;
+    --text: #e2e8f0;
+    --text-dim: #8899aa;
+    --accent-blue: #38bdf8;
+    --accent-teal: #2dd4bf;
+    --accent-purple: #a78bfa;
+    --accent-pink: #f472b6;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 32px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,189,248,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(167,139,250,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Header ─────────────────────────── */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent-blue);
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e2e8f0 0%, #a0aec0 50%, #e2e8f0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--text-dim);
+    font-size: 16px;
+    margin-top: 8px;
+  }
+
+  /* ── Stats Row ──────────────────────── */
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 28px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+  .stat-card:nth-child(1) .stat-value { color: var(--accent-blue); }
+  .stat-card:nth-child(2) .stat-value { color: var(--accent-teal); }
+  .stat-card:nth-child(3) .stat-value { color: var(--accent-purple); }
+
+  /* ── Project Cards ──────────────────── */
+  .section-title {
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 28px 22px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .project-card:nth-child(1)::before { background: var(--accent-blue); }
+  .project-card:nth-child(2)::before { background: var(--accent-teal); }
+  .project-card:nth-child(3)::before { background: var(--accent-purple); }
+  .project-card:nth-child(4)::before { background: var(--accent-pink); }
+
+  .project-card:hover {
+    background: var(--surface-hover);
+    border-color: #2d4a5e;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .project-card:hover .card-arrow {
+    transform: translateX(4px);
+    opacity: 1;
+  }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .card-icon.blue   { background: rgba(56,189,248,0.1); }
+  .card-icon.teal   { background: rgba(45,212,191,0.1); }
+  .card-icon.purple { background: rgba(167,139,250,0.1); }
+  .card-icon.pink   { background: rgba(244,114,182,0.1); }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .tag-game   { background: rgba(56,189,248,0.1); color: var(--accent-blue); }
+  .tag-medical{ background: rgba(45,212,191,0.1); color: var(--accent-teal); }
+  .tag-display{ background: rgba(167,139,250,0.1); color: var(--accent-purple); }
+
+  .card-title {
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .card-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .card-arrow {
+    position: absolute;
+    right: 24px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--text-dim);
+    opacity: 0.4;
+    transition: all 0.3s;
+  }
+
+  /* ── Footer ─────────────────────────── */
+  .footer {
+    text-align: center;
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  /* ── Responsive ─────────────────────── */
+  @media (max-width: 768px) {
+    body { padding: 24px 16px; }
+    .header h1 { font-size: 26px; }
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-badge">📂 WORKSPACE OVERVIEW</div>
+    <h1>项目工作区展示</h1>
+    <p>/Users/apple/github/zhaodw2020 — 3 个项目文件</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">3</div>
+      <div class="stat-label">项目文件</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">36</div>
+      <div class="stat-label">子目录模块</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">200+</div>
+      <div class="stat-label">详情卡片</div>
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <div class="section-title">🖥 游戏项目</div>
+  <div class="projects-grid" style="margin-bottom:36px;">
+    <a href="tetris.html" class="project-card" target="_blank">
+      <div class="card-icon blue">🎮</div>
+      <span class="card-tag tag-game">GAME</span>
+      <div class="card-title">俄罗斯方块 Tetris</div>
+      <div class="card-desc">Canvas 渲染，7种标准方块，SRS旋转系统，消行计分，等级递增，幽灵方块预览，DAS流畅操控。</div>
+      <div class="card-meta">
+        <span>📐 300×600 Canvas</span>
+        <span>🎯 10×20 面板</span>
+        <span>⌨ 键盘操控</span>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+  </div>
+
+  <div class="section-title">🏥 医院管理项目</div>
+  <div class="projects-grid">
+    <a href="hospital-workflow.html" class="project-card" target="_blank">
+      <div class="card-icon teal">🏥</div>
+      <span class="card-tag tag-medical">MEDICAL DISPLAY</span>
+      <div class="card-title">住院部运行流程 · 基础版</div>
+      <div class="card-desc">6大模块，40+步骤卡片，自动轮播，医疗蓝白主题，适合大厅大屏展示。</div>
+      <div class="card-meta">
+        <span>📋 6 个模块</span>
+        <span>🃏 40+ 卡片</span>
+        <span>⏱ 8秒轮播</span>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+
+    <a href="hospital-workflow-full.html" class="project-card" target="_blank">
+      <div class="card-icon purple">📊</div>
+      <span class="card-tag tag-display">COMPREHENSIVE</span>
+      <div class="card-title">住院部运行流程 · 完整版</div>
+      <div class="card-desc">6大模块 × 36子目录 × 200+详情卡片，两级导航，涵盖入院、诊疗、手术、急救、出院、后勤全部流程节点。</div>
+      <div class="card-meta">
+        <span>📁 36 子目录</span>
+        <span>🃏 200+ 卡片</span>
+        <span>⏱ 10秒轮播</span>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    点击任意卡片打开对应项目 · 键盘 Esc 关闭当前页面 · 所有文件均为纯 HTML/CSS/JS 单文件实现，零依赖
+  </footer>
+</div>
+
+</body>
+</html>
