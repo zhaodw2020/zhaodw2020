@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西藏谣 — 风格配曲 + 在线试听</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0c0a14;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.08);
+    --gold: #d4a843;
+    --gold-light: #f0d68a;
+    --saffron: #e8632e;
+    --sky: #6ba4d9;
+    --cloud: #f0f0f0;
+    --text: #e8e0d0;
+    --text-dim: #908878;
+    --text-bright: #fff8ec;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,168,67,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 30% 20%, rgba(107,164,217,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 70% 30%, rgba(232,99,46,0.04) 0%, transparent 50%),
+      linear-gradient(180deg, #0c0a14 0%, #0f0b18 40%, #120d1a 70%, #0c0a14 100%);
+    z-index: 0;
+  }
+  .mountains { position: absolute; bottom: 0; left: 0; right: 0; height: 40vh; z-index: 1; pointer-events: none; }
+  .mountain { position: absolute; bottom: 0; }
+  .mountain::before { content: ''; display: block; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+  .m1 { left: -5%; width: 40%; }
+  .m1::before { height: 35vh; width: 100%; background: linear-gradient(135deg, rgba(20,16,30,0.95) 0%, rgba(30,24,40,0.9) 100%); }
+  .m2 { left: 20%; width: 60%; }
+  .m2::before { height: 45vh; width: 100%; background: linear-gradient(135deg, rgba(25,20,35,0.9) 0%, rgba(35,28,48,0.85) 100%); }
+  .m3 { left: 50%; width: 55%; }
+  .m3::before { height: 30vh; width: 100%; background: linear-gradient(135deg, rgba(18,14,28,0.95) 0%, rgba(28,22,42,0.9) 100%); }
+
+  .stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .star {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--cloud); border-radius: 50%;
+    opacity: 0; animation: twinkle 3s ease-in-out infinite;
+  }
+  .star:nth-child(odd) { animation-delay: 1.5s; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.8; }
+  }
+
+  .hero-content { position: relative; z-index: 2; padding: 2rem; }
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(3rem, 10vw, 6rem); font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 60px rgba(212,168,67,0.3), 0 4px 20px rgba(0,0,0,0.5);
+    letter-spacing: 0.15em; margin-bottom: 0.5rem;
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim); letter-spacing: 0.3em; font-weight: 300;
+  }
+  .hero-mantra {
+    margin-top: 2.5rem;
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.4rem, 4vw, 2.8rem);
+    color: var(--gold-light); letter-spacing: 0.4em;
+    text-shadow: 0 0 40px rgba(240,214,138,0.2); opacity: 0.8;
+  }
+
+  /* Play button */
+  .play-btn-wrap {
+    position: relative;
+    z-index: 3;
+    margin-top: 3rem;
+  }
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 2.5rem;
+    border: 2px solid var(--gold);
+    border-radius: 50px;
+    background: rgba(212,168,67,0.1);
+    color: var(--gold-light);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.4s;
+    backdrop-filter: blur(10px);
+    letter-spacing: 0.1em;
+  }
+  .play-btn:hover {
+    background: rgba(212,168,67,0.2);
+    box-shadow: 0 0 40px rgba(212,168,67,0.2);
+    transform: scale(1.05);
+  }
+  .play-btn.playing {
+    border-color: var(--saffron);
+    background: rgba(232,99,46,0.15);
+  }
+  .play-icon { font-size: 1.4rem; }
+  .play-status {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    position: relative;
+    z-index: 3;
+    width: min(400px, 80vw);
+    margin-top: 1.2rem;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--saffron));
+    border-radius: 2px;
+    transition: width 0.1s linear;
+  }
+  .time-display {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Sections */
+  .section { max-width: 900px; margin: 0 auto; padding: 6rem 2rem; position: relative; }
+  .section-tag {
+    display: inline-block; font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.2em; color: var(--gold);
+    border: 1px solid rgba(212,168,67,0.3);
+    padding: 0.3rem 1rem; margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700;
+    color: var(--text-bright); margin-bottom: 1rem;
+  }
+  .section-desc {
+    color: var(--text-dim); line-height: 1.8;
+    font-size: 0.95rem; margin-bottom: 2.5rem;
+  }
+
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 3rem; }
+  .spec-card {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 1.5rem; text-align: center; transition: background 0.3s;
+  }
+  .spec-card:hover { background: var(--surface-hover); }
+  .spec-label { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.15em; margin-bottom: 0.5rem; }
+  .spec-value { font-size: 1.3rem; font-weight: 700; color: var(--text-bright); }
+  .spec-sub { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.3rem; }
+
+  .structure { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0; }
+  .struct-block {
+    flex: 1; min-width: 80px;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px; padding: 1rem 0.75rem; text-align: center; transition: all 0.3s;
+  }
+  .struct-block:hover { background: var(--surface-hover); border-color: rgba(212,168,67,0.3); }
+  .struct-block.active {
+    border-color: var(--gold);
+    background: rgba(212,168,67,0.1);
+  }
+  .struct-label { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+  .struct-name { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .struct-bars { font-size: 0.75rem; color: var(--text-dim); }
+
+  .inst-list { display: grid; gap: 1rem; }
+  .inst-item {
+    display: flex; align-items: center; gap: 1rem;
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 1rem 1.2rem; transition: background 0.3s;
+  }
+  .inst-item:hover { background: var(--surface-hover); }
+  .inst-icon { font-size: 1.5rem; width: 2.5rem; text-align: center; flex-shrink: 0; }
+  .inst-info { flex: 1; }
+  .inst-name { font-weight: 500; color: var(--text-bright); font-size: 0.95rem; }
+  .inst-role { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.2rem; }
+  .inst-tag { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 4px; font-weight: 500; flex-shrink: 0; }
+  .tag-lead { background: rgba(212,168,67,0.2); color: var(--gold); }
+  .tag-rhythm { background: rgba(107,164,217,0.2); color: var(--sky); }
+  .tag-pad { background: rgba(240,214,138,0.15); color: var(--gold-light); }
+  .tag-effect { background: rgba(232,99,46,0.15); color: var(--saffron); }
+  .tag-vocal { background: rgba(240,240,240,0.1); color: var(--cloud); }
+
+  .lyrics-block {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem;
+    transition: all 0.5s;
+  }
+  .lyrics-block.active-sect {
+    border-color: var(--gold);
+    background: rgba(212,168,67,0.06);
+  }
+  .lyrics-section-label { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.15em; margin-bottom: 0.8rem; }
+  .lyrics-line { font-size: 1.05rem; line-height: 2.2; color: var(--text-bright); }
+  .lyrics-line.mantra { color: var(--gold-light); font-family: 'Noto Serif SC', serif; letter-spacing: 0.2em; }
+  .lyrics-line.repeat { color: var(--text-dim); font-size: 0.9rem; }
+  .lyrics-desc { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.3rem; font-style: italic; }
+
+  .arr-note {
+    background: linear-gradient(135deg, rgba(212,168,67,0.08) 0%, rgba(212,168,67,0.02) 100%);
+    border: 1px solid rgba(212,168,67,0.15);
+    border-radius: 12px; padding: 1.5rem 2rem; margin-top: 3rem;
+  }
+  .arr-note-title { font-weight: 500; color: var(--gold); margin-bottom: 0.5rem; }
+  .arr-note p { font-size: 0.9rem; line-height: 1.8; color: var(--text-dim); }
+
+  .footer-mantra { text-align: center; padding: 4rem 2rem 6rem; }
+  .footer-mantra .big-mantra {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    color: var(--gold); letter-spacing: 0.3em; opacity: 0.6;
+  }
+  .footer-mantra .credit { font-size: 0.75rem; color: var(--text-dim); margin-top: 1.5rem; letter-spacing: 0.15em; }
+
+  @media (max-width: 600px) {
+    .spec-grid { grid-template-columns: repeat(2, 1fr); }
+    .struct-block { min-width: 70px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="stars" id="stars"></div>
+  <div class="mountains">
+    <div class="mountain m1"></div>
+    <div class="mountain m2"></div>
+    <div class="mountain m3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-title">西藏谣</div>
+    <div class="hero-sub">风 格 配 曲 方 案</div>
+    <div class="hero-mantra">唵 嘛 呢 叭 咪 吽</div>
+  </div>
+  <div class="play-btn-wrap">
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">
+      <span class="play-icon" id="playIcon">▶</span>
+      <span id="playLabel">播放 Demo</span>
+    </button>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="time-display">
+        <span id="timeCurrent">0:00</span>
+        <span id="timeTotal">3:40</span>
+      </div>
+    </div>
+    <div class="play-status" id="playStatus">Web Audio · 合成器模拟 · 建议佩戴耳机</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-tag">BASIC SPEC</div>
+  <div class="section-title">基本规格</div>
+  <div class="section-desc">以西藏传统音乐为底色，融合现代世界音乐与氛围电子元素，营造辽阔、神圣、宁静的听觉画卷。</div>
+  <div class="spec-grid">
+    <div class="spec-card">
+      <div class="spec-label">风格</div>
+      <div class="spec-value">世界音乐</div>
+      <div class="spec-sub">World Music / Ambient</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">调式</div>
+      <div class="spec-value">D 小调</div>
+      <div class="spec-sub">五声音阶 · 西藏风味</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">速度</div>
+      <div class="spec-value">72 BPM</div>
+      <div class="spec-sub">舒缓 · 冥想感</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-label">拍号</div>
+      <div class="spec-value">4/4</div>
+      <div class="spec-sub">平稳行进</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-tag">STRUCTURE</div>
+  <div class="section-title">曲式结构</div>
+  <div class="section-desc">全曲约 3 分 40 秒，层层递进又回归宁静，如同一次朝圣的完整旅程。</div>
+  <div class="structure" id="structureBlocks">
+    <div class="struct-block" data-sect="0"><div class="struct-label">00:00</div><div class="struct-name">引子</div><div class="struct-bars">8 小节</div></div>
+    <div class="struct-block" data-sect="1"><div class="struct-label">00:27</div><div class="struct-name">主歌 A</div><div class="struct-bars">8 小节</div></div>
+    <div class="struct-block" data-sect="2" style="border-color: rgba(212,168,67,0.3);">
+      <div class="struct-label" style="color: var(--gold-light);">00:53</div>
+      <div class="struct-name" style="color: var(--gold-light);">副歌 ①</div>
+      <div class="struct-bars">8 小节</div>
+    </div>
+    <div class="struct-block" data-sect="3"><div class="struct-label">01:20</div><div class="struct-name">主歌 B</div><div class="struct-bars">8 小节</div></div>
+    <div class="struct-block" data-sect="4" style="border-color: rgba(212,168,67,0.3);">
+      <div class="struct-label" style="color: var(--gold-light);">01:47</div>
+      <div class="struct-name" style="color: var(--gold-light);">副歌 ②</div>
+      <div class="struct-bars">8 小节</div>
+    </div>
+    <div class="struct-block" data-sect="5" style="border-color: rgba(232,99,46,0.3);">
+      <div class="struct-label" style="color: var(--saffron);">02:13</div>
+      <div class="struct-name" style="color: var(--saffron);">桥段</div>
+      <div class="struct-bars">4 小节</div>
+    </div>
+    <div class="struct-block" data-sect="6" style="border-color: rgba(212,168,67,0.4);">
+      <div class="struct-label" style="color: var(--gold-light);">02:40</div>
+      <div class="struct-name" style="color: var(--gold-light);">副歌 ③</div>
+      <div class="struct-bars">8 小节</div>
+    </div>
+    <div class="struct-block" data-sect="7"><div class="struct-label">03:07</div><div class="struct-name">尾奏</div><div class="struct-bars">8 小节</div></div>
+  </div>
+
+  <div class="arr-note">
+    <div class="arr-note-title">✨ 编曲逻辑</div>
+    <p><strong>引子</strong>：颂钵轻敲 + 风铃 + 远方的六字真言吟唱（气声）— 如同清晨第一缕光照在雪山上。<br>
+    <strong>主歌</strong>：扎念琴（西藏琵琶）弹奏主旋律，配合温暖的氛围 pad 和沙锤轻扫，平稳叙事。<br>
+    <strong>副歌</strong>：全员进入 — 扎念琴 + 扬琴 + 弦乐铺底 + 藏鼓轻击，六字真言以呼应对唱方式呈现（领唱 + 和声）。<br>
+    <strong>桥段</strong>：乐器骤减，仅保留人声清唱六字真言，加上低沉的喉音长音，神圣感拉满。<br>
+    <strong>尾奏</strong>：乐器逐层退出，回归颂钵与风铃，与引子呼应，余音袅袅。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-tag">INSTRUMENTS</div>
+  <div class="section-title">配器方案</div>
+  <div class="section-desc">七种核心音色，构建完整的西藏声音图景。</div>
+  <div class="inst-list">
+    <div class="inst-item"><div class="inst-icon">🎤</div><div class="inst-info"><div class="inst-name">人声 · 领唱</div><div class="inst-role">主旋律 + 六字真言领唱，温暖、空旷、有穿透力</div></div><div class="inst-tag tag-vocal">主旋律</div></div>
+    <div class="inst-item"><div class="inst-icon">👥</div><div class="inst-info"><div class="inst-name">人声 · 和声</div><div class="inst-role">副歌段与领唱形成呼应对唱，增强神圣仪式感</div></div><div class="inst-tag tag-vocal">和声</div></div>
+    <div class="inst-item"><div class="inst-icon">🪕</div><div class="inst-info"><div class="inst-name">扎念琴（Dranyen）</div><div class="inst-role">西藏六弦琵琶，负责主歌旋律、间奏华彩，音色清脆悠远</div></div><div class="inst-tag tag-lead">主奏</div></div>
+    <div class="inst-item"><div class="inst-icon">🎹</div><div class="inst-info"><div class="inst-name">扬琴（Yangqin）</div><div class="inst-role">击弦乐器，点缀琶音与装饰音，给副歌增加明亮层次</div></div><div class="inst-tag tag-pad">装饰</div></div>
+    <div class="inst-item"><div class="inst-icon">🎻</div><div class="inst-info"><div class="inst-name">弦乐组</div><div class="inst-role">合成弦乐铺底，长音烘托氛围，副歌段随力度渐强展开</div></div><div class="inst-tag tag-pad">氛围</div></div>
+    <div class="inst-item"><div class="inst-icon">🥁</div><div class="inst-info"><div class="inst-name">藏鼓 / 沙锤</div><div class="inst-role">藏鼓轻击重拍（2、4拍），沙锤持续八分音符律动</div></div><div class="inst-tag tag-rhythm">节奏</div></div>
+    <div class="inst-item"><div class="inst-icon">🔔</div><div class="inst-info"><div class="inst-name">颂钵 · 风铃</div><div class="inst-role">引子与尾奏核心音色，低频振动 + 高频泛音，营造冥想空间感</div></div><div class="inst-tag tag-effect">氛围</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-tag">LYRICS</div>
+  <div class="section-title">完整歌词与段落分配</div>
+  <div class="section-desc">全曲两段主歌、三段副歌、一段桥段，结构清晰，朗朗上口。</div>
+
+  <div class="lyrics-block" data-lyrics="0">
+    <div class="lyrics-section-label">［ 引子 · 吟唱 ］</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽 ~</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽 ~</div>
+    <div class="lyrics-desc">远方传来的轻声吟唱，颂钵渐入</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="1">
+    <div class="lyrics-section-label">［ 主歌 A ］</div>
+    <div class="lyrics-line">纳木错 湖水蓝</div>
+    <div class="lyrics-line">布达拉 宫辉煌</div>
+    <div class="lyrics-line">羊卓雍 圣湖清</div>
+    <div class="lyrics-line">蓝天 白云 飘荡</div>
+    <div class="lyrics-line">牛羊 满山坡上</div>
+    <div class="lyrics-desc">扎念琴主奏，节奏平稳，叙事感</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="2" style="border-color: rgba(212,168,67,0.2);">
+    <div class="lyrics-section-label" style="color: var(--gold-light);">［ 副歌 ① ］</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-desc">全员进入，领唱 + 和声呼应对唱</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="3">
+    <div class="lyrics-section-label">［ 主歌 B ］</div>
+    <div class="lyrics-line">纳木错 湖水蓝</div>
+    <div class="lyrics-line">布达拉 宫辉煌</div>
+    <div class="lyrics-line">羊卓雍 圣湖清</div>
+    <div class="lyrics-line">蓝天 白云 飘荡</div>
+    <div class="lyrics-line">牛羊 满山坡上</div>
+    <div class="lyrics-desc">第二段，加入扬琴点缀，情绪微涨</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="4" style="border-color: rgba(212,168,67,0.2);">
+    <div class="lyrics-section-label" style="color: var(--gold-light);">［ 副歌 ② ］</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-desc">力度增强，弦乐展开，藏鼓加入</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="5" style="border-color: rgba(232,99,46,0.2);">
+    <div class="lyrics-section-label" style="color: var(--saffron);">［ 桥段 ］</div>
+    <div class="lyrics-line mantra">唵 ~ 嘛 ~ 呢 ~</div>
+    <div class="lyrics-line mantra">叭 ~ 咪 ~ 吽 ~</div>
+    <div class="lyrics-desc">清唱 + 喉音长音，乐器骤减，最神圣的段落</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="6" style="border-color: rgba(212,168,67,0.3);">
+    <div class="lyrics-section-label" style="color: var(--gold-light);">［ 副歌 ③ ］</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽</div>
+    <div class="lyrics-desc">全曲最高潮，四遍六字真言，层层叠加，渐强到顶点</div>
+  </div>
+
+  <div class="lyrics-block" data-lyrics="7">
+    <div class="lyrics-section-label">［ 尾奏 ］</div>
+    <div class="lyrics-line mantra">唵 嘛 呢 叭 咪 吽 ~</div>
+    <div class="lyrics-line repeat">（纳木错湖水蓝……）</div>
+    <div class="lyrics-line repeat">（布达拉宫辉煌……）</div>
+    <div class="lyrics-desc">乐器逐层退出，回归颂钵与风铃，余音渐远</div>
+  </div>
+
+  <div class="arr-note">
+    <div class="arr-note-title">🎵 演唱提示</div>
+    <p>主歌部分用自然声、叙事感演唱，如同在讲述自己看到的风景。<br>
+    副歌的六字真言用呼唤式唱法，领唱一句、和声跟一句，形成寺庙中僧侣对吟的感觉。<br>
+    桥段的拉长音「唵 ~ 嘛 ~ 呢 ~ 叭 ~ 咪 ~ 吽 ~」每个字唱 2 拍，气息绵长，加入轻微颤音。<br>
+    尾奏最后一遍逐渐减弱至无声，如同诵经声随风飘散在高原上。</p>
+  </div>
+</section>
+
+<div class="footer-mantra">
+  <div class="big-mantra">唵嘛呢叭咪吽</div>
+  <div class="credit">— 西藏谣 · 完整配曲方案 —</div>
+</div>
+
+<script>
+// === Stars ===
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    const sz=Math.random()*2+1;
+    s.style.width=sz+'px';s.style.height=sz+'px';
+    s.style.animationDelay=Math.random()*5+'s';
+    s.style.animationDuration=(Math.random()*2+2)+'s';
+    c.appendChild(s);
+  }
+})();
+
+// ===== AUDIO ENGINE =====
+let isPlaying = false;
+let audioCtx = null;
+let masterGain = null;
+let reverbNode = null;
+let startTime = 0;
+let currentSect = -1;
+let animFrameId = null;
+const TOTAL_DURATION = 220; // seconds
+
+// D minor pentatonic: D4(293.66) F4(349.23) G4(392) A4(440) C5(523.25) D5(587.33)
+const NOTES = {
+  D4: 293.66, F4: 349.23, G4: 392, A4: 440, C5: 523.25,
+  D5: 587.33, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5,
+  D3: 146.83, F3: 174.61, G3: 196, A3: 220, C4: 261.63
+};
+
+// Verse melody (4 bars, repeated)
+const VERSE_MELODY = [
+  ['D4',0],['F4',0.5],['G4',0.5],['A4',0.5],['F4',0.5],
+  ['G4',0.5],['A4',0.5],['C5',1],['A4',1],
+  ['G4',0.5],['F4',0.5],['G4',0.5],['A4',0.5],
+  ['F4',0.5],['G4',0.5],['D4',1],['D4',0.5],
+  ['D4',0.5],['F4',0.5],['G4',0.5],['A4',0.5],
+  ['F4',0.5],['G4',0.5],['A4',0.5],['C5',1],
+  ['A4',0.5],['G4',0.5],['F4',0.5],['G4',0.5],
+  ['A4',0.5],['C5',0.5],['A4',1],['G4',1]
+];
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.6;
+  masterGain.connect(audioCtx.destination);
+
+  // Simple reverb via convolver with impulse from noise
+  const sr = audioCtx.sampleRate;
+  const len = sr * 2;
+  const impulse = audioCtx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.3));
+    }
+  }
+  reverbNode = audioCtx.createConvolver();
+  reverbNode.buffer = impulse;
+  reverbNode.connect(masterGain);
+}
+
+// Make a "pad" sound (detuned saw waves with filter)
+function createPad(freq, duration, startOff, vol) {
+  const n = 3;
+  const detunes = [-5, 0, 5];
+  const gains = [];
+  for (let i = 0; i < n; i++) {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq * Math.pow(2, detunes[i]/1200);
+    const g = audioCtx.createGain();
+    g.gain.value = 0;
+    osc.connect(g);
+    g.connect(reverbNode);
+
+    const now = startOff;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(vol * 0.08, now + 0.5);
+    g.gain.linearRampToValueAtTime(vol * 0.08, now + duration - 0.5);
+    g.gain.linearRampToValueAtTime(0, now + duration);
+
+    osc.start(now);
+    osc.stop(now + duration);
+    gains.push({osc, g});
+  }
+  return gains;
+}
+
+// Plucked string-like sound
+function playPluck(freq, startOff, dur, vol) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, startOff);
+  g.gain.linearRampToValueAtTime(vol * 0.3, startOff + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.001, startOff + dur);
+  osc.connect(g);
+  g.connect(reverbNode);
+  osc.start(startOff);
+  osc.stop(startOff + dur + 0.05);
+}
+
+// Bell sound (temple bell / singing bowl)
+function playBell(freq, startOff, dur, vol) {
+  const osc1 = audioCtx.createOscillator();
+  osc1.type = 'sine';
+  osc1.frequency.value = freq;
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = 'sine';
+  osc2.frequency.value = freq * 2.01;
+  const osc3 = audioCtx.createOscillator();
+  osc3.type = 'sine';
+  osc3.frequency.value = freq * 3.02;
+
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, startOff);
+  g.gain.linearRampToValueAtTime(vol * 0.25, startOff + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, startOff + dur);
+
+  osc1.connect(g); osc2.connect(g); osc3.connect(g);
+  g.connect(reverbNode);
+  osc1.start(startOff); osc2.start(startOff); osc3.start(startOff);
+  osc1.stop(startOff + dur); osc2.stop(startOff + dur); osc3.stop(startOff + dur);
+}
+
+// Noise-based shaker
+function playShaker(startOff, count, spacing) {
+  const bufferSize = audioCtx.sampleRate * 0.02;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufferSize, 2);
+  }
+  for (let i = 0; i < count; i++) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.03;
+    src.connect(g);
+    g.connect(masterGain);
+    src.start(startOff + i * spacing);
+    src.stop(startOff + i * spacing + 0.05);
+  }
+}
+
+// Soft drum hit
+function playDrum(startOff, vol) {
+  const bufferSize = audioCtx.sampleRate * 0.15;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    const t = i / audioCtx.sampleRate;
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 15) * 0.8 +
+              Math.sin(t * 80) * Math.exp(-t * 10) * 0.4;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  const g = audioCtx.createGain();
+  g.gain.value = vol * 0.5;
+  src.connect(g);
+  g.connect(masterGain);
+  src.start(startOff);
+  src.stop(startOff + 0.2);
+}
+
+// "Chant" - filtered sawtooth with vibrato to simulate vocal
+function playChant(freq, startOff, dur, vol, hasVibrato) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.value = freq;
+
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.value = 600;
+  filt.Q.value = 1;
+
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, startOff);
+  g.gain.linearRampToValueAtTime(vol * 0.15, startOff + 0.1);
+  g.gain.setValueAtTime(vol * 0.15, startOff + dur - 0.1);
+  g.gain.linearRampToValueAtTime(0, startOff + dur);
+
+  osc.connect(filt);
+  filt.connect(g);
+  g.connect(reverbNode);
+
+  if (hasVibrato) {
+    const lfo = audioCtx.createOscillator();
+    lfo.frequency.value = 5;
+    const lfoG = audioCtx.createGain();
+    lfoG.gain.value = 3;
+    lfo.connect(lfoG);
+    lfoG.connect(osc.frequency);
+    lfo.start(startOff);
+    lfo.stop(startOff + dur);
+  }
+
+  osc.start(startOff);
+  osc.stop(startOff + dur);
+}
+
+// Wind effect (noise)
+function createWind(startOff, dur) {
+  const bufferSize = audioCtx.sampleRate * dur;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    const t = i / audioCtx.sampleRate;
+    data[i] = (Math.random() * 2 - 1) * Math.sin(t * 0.5) * 0.3;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  const g = audioCtx.createGain();
+  g.gain.value = 0.04;
+  const filt = audioCtx.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.frequency.value = 300;
+  filt.Q.value = 0.5;
+  src.connect(filt);
+  filt.connect(g);
+  g.connect(masterGain);
+  src.start(startOff);
+  src.stop(startOff + dur);
+}
+
+// ===== SONG COMPOSER =====
+function composeSong() {
+  const bpm = 72;
+  const beat = 60 / bpm; // 0.8333 sec per beat
+  const bar = beat * 4;    // 3.333 sec per bar
+
+  let t = 0;
+
+  // === INTRO (4 bars) ===
+  for (let b = 0; b < 4; b++) {
+    if (b % 2 === 0) playBell(NOTES.G4, t + b * bar, 2, 0.4);
+    if (b === 1) playBell(NOTES.D5, t + b * bar, 3, 0.3);
+    if (b === 3) { playBell(NOTES.A4, t + b * bar, 4, 0.5); playBell(NOTES.C5, t + b * bar + 0.5, 3, 0.3); }
+  }
+  createWind(t, 4 * bar);
+  // Chant in intro
+  playChant(NOTES.D4, t + 1 * bar, 3, 0.3, true);
+  playChant(NOTES.A4, t + 2 * bar, 3, 0.3, true);
+  t += 4 * bar;
+
+  // === VERSE A (4 bars of melody, repeated = 8 bars) ===
+  createPad(NOTES.D3, 4 * bar, t, 0.3);
+  let melodyTime = t;
+  for (let rep = 0; rep < 2; rep++) {
+    let mTime = melodyTime + rep * 4 * bar;
+    VERSE_MELODY.forEach(([note, dur]) => {
+      playPluck(NOTES[note], mTime, dur * beat * 0.9, 0.6);
+      mTime += dur * beat;
+    });
+  }
+  // shaker
+  for (let b = 0; b < 8; b++) {
+    playShaker(t + b * bar + beat * 2, 4, beat * 0.5);
+  }
+  t += 8 * bar;
+
+  // === CHORUS 1 (8 bars) ===
+  createPad(NOTES.D3, 8 * bar, t, 0.5);
+  createPad(NOTES.A3, 8 * bar, t + 0.3, 0.3);
+  for (let b = 0; b < 8; b++) {
+    if (b % 4 === 0) { playDrum(t + b * bar, 0.6); playDrum(t + b * bar + beat * 2, 0.4); }
+    playShaker(t + b * bar, 6, beat * 0.33);
+    // Chant every 2 bars - Om Mani Padme Hum
+    if (b % 2 === 0) {
+      playChant(NOTES.D4, t + b * bar, beat * 6, 0.4, false);
+      playChant(NOTES.A4, t + b * bar + 0.2, beat * 4, 0.25, true);
+      // harmony
+      playChant(NOTES.F4, t + b * bar + 0.4, beat * 3, 0.2, false);
+    }
+  }
+  t += 8 * bar;
+
+  // === VERSE B (8 bars) ===
+  createPad(NOTES.D3, 8 * bar, t, 0.35);
+  createPad(NOTES.G3, 8 * bar, t + 0.2, 0.2);
+  melodyTime = t;
+  for (let rep = 0; rep < 2; rep++) {
+    let mTime = melodyTime + rep * 4 * bar;
+    VERSE_MELODY.forEach(([note, dur]) => {
+      playPluck(NOTES[note], mTime, dur * beat * 0.9, 0.65);
+      mTime += dur * beat;
+    });
+  }
+  for (let b = 0; b < 8; b++) {
+    playShaker(t + b * bar + beat * 1.5, 5, beat * 0.5);
+    if (b % 2 === 0) playBell(NOTES.G5, t + b * bar, 0.5, 0.15);
+  }
+  t += 8 * bar;
+
+  // === CHORUS 2 (8 bars) ===
+  createPad(NOTES.D3, 8 * bar, t, 0.6);
+  createPad(NOTES.A3, 8 * bar, t + 0.2, 0.4);
+  createPad(NOTES.C4, 8 * bar, t + 0.4, 0.25);
+  for (let b = 0; b < 8; b++) {
+    playDrum(t + b * bar, 0.7);
+    playDrum(t + b * bar + beat * 2, 0.5);
+    playShaker(t + b * bar, 8, beat * 0.25);
+    if (b % 2 === 0) {
+      playChant(NOTES.D4, t + b * bar, beat * 6, 0.5, true);
+      playChant(NOTES.A4, t + b * bar + 0.2, beat * 5, 0.35, false);
+      playChant(NOTES.F4, t + b * bar + 0.4, beat * 4, 0.25, false);
+      playChant(NOTES.C5, t + b * bar + 0.6, beat * 3, 0.15, false);
+    }
+    if (b % 4 === 0) playBell(NOTES.D5, t + b * bar, 1.5, 0.2);
+  }
+  t += 8 * bar;
+
+  // === BRIDGE (4 bars) - A cappella feel ===
+  // Just chant with minimal pad
+  createPad(NOTES.D3, 4 * bar, t, 0.15);
+  for (let b = 0; b < 4; b++) {
+    const chantNotes = [NOTES.D4, NOTES.F4, NOTES.G4, NOTES.A4];
+    const lyrics = ['唵', '嘛', '呢', '叭', '咪', '吽'];
+    // Slow chant: one syllable per beat
+    for (let i = 0; i < 6; i++) {
+      playChant(chantNotes[i % 4] * 0.5 + chantNotes[(i+1) % 4] * 0.5,
+        t + b * bar + i * beat, beat * 0.9, 0.3, true);
+    }
+  }
+  t += 4 * bar;
+
+  // === CHORUS 3 (8 bars) - Biggest ===
+  createPad(NOTES.D3, 8 * bar, t, 0.7);
+  createPad(NOTES.A3, 8 * bar, t + 0.2, 0.5);
+  createPad(NOTES.C4, 8 * bar, t + 0.3, 0.35);
+  createPad(NOTES.D4, 8 * bar, t + 0.5, 0.2);
+  // 4 rounds of mantra
+  for (let b = 0; b < 8; b++) {
+    playDrum(t + b * bar, 0.8);
+    playDrum(t + b * bar + beat * 2, 0.6);
+    playShaker(t + b * bar, 8, beat * 0.25);
+    // Full chant
+    playChant(NOTES.D4, t + b * bar, beat * 2, 0.55, true);
+    playChant(NOTES.F4, t + b * bar + beat * 2, beat * 2, 0.5, true);
+    playChant(NOTES.G4, t + b * bar + beat * 4, beat * 2, 0.45, false);
+    playChant(NOTES.A4, t + b * bar + beat * 6, beat * 2, 0.4, false);
+    // Harmony
+    playChant(NOTES.C5, t + b * bar, beat * 8, 0.2, false);
+    if (b % 4 === 0) playBell(NOTES.D5, t + b * bar, 2, 0.3);
+  }
+  t += 8 * bar;
+
+  // === OUTRO (4 bars) ===
+  for (let b = 0; b < 4; b++) {
+    if (b % 2 === 0) playBell(NOTES.G4, t + b * bar, 2.5, 0.3 + (3-b) * 0.05);
+    playChant(NOTES.D4, t + b * bar, bar * 0.8, 0.2 * (1 - b * 0.2), true);
+  }
+  // Final bell
+  playBell(NOTES.D4, t + 3 * bar, 5, 0.3);
+  playBell(NOTES.A4, t + 3 * bar + 0.5, 4, 0.2);
+
+  return t + 4 * bar; // total duration
+}
+
+function togglePlay() {
+  const btn = document.getElementById('playBtn');
+  const icon = document.getElementById('playIcon');
+  const label = document.getElementById('playLabel');
+
+  if (!isPlaying) {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    startTime = audioCtx.currentTime;
+    composeSong();
+    isPlaying = true;
+    btn.classList.add('playing');
+    icon.textContent = '⏹';
+    label.textContent = '停止 Demo';
+    document.getElementById('playStatus').textContent = '♪ 正在播放 ... 00:27 进入主歌';
+
+    // Update progress and section highlighting
+    const totalBeats = TOTAL_DURATION;
+    const sects = [0, 13.3, 40, 66.7, 93.3, 120, 133.3, 160, 186.7];
+    const structBlocks = document.querySelectorAll('.struct-block');
+    const lyricsBlocks = document.querySelectorAll('.lyrics-block');
+
+    function updateUI() {
+      if (!isPlaying) return;
+      const elapsed = audioCtx.currentTime - startTime;
+      const pct = Math.min(elapsed / totalBeats * 100, 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      const mins = Math.floor(elapsed / 60);
+      const secs = Math.floor(elapsed % 60);
+      document.getElementById('timeCurrent').textContent = mins + ':' + String(secs).padStart(2,'0');
+
+      // Find current section
+      let sect = 0;
+      for (let i = sects.length - 1; i >= 0; i--) {
+        if (elapsed >= sects[i]) { sect = i; break; }
+      }
+      // Update struct blocks
+      structBlocks.forEach((b, i) => i === sect ? b.classList.add('active') : b.classList.remove('active'));
+      // Update lyrics
+      lyricsBlocks.forEach((b, i) => i < 8 && (i === sect ? b.classList.add('active-sect') : b.classList.remove('active-sect')));
+
+      // Status messages
+      const messages = ['引子 · 颂钵与风铃', '主歌 · 扎念琴叙事', '副歌 · 六字真言对唱',
+        '主歌 · 扬琴点缀', '副歌 · 渐强展开', '桥段 · 清唱颂经',
+        '副歌 · 全曲高潮', '尾奏 · 余音袅袅', ''];
+
+      const msg = document.getElementById('playStatus');
+      if (sect < messages.length && messages[sect]) {
+        const t = sects[sect];
+        msg.textContent = '♪ ' + messages[sect] + '（' + String(Math.floor(t/60)) + ':' + String(Math.floor(t%60)).padStart(2,'0') + '）';
+      }
+
+      if (elapsed >= totalBeats) {
+        stopPlayback();
+        return;
+      }
+      animFrameId = requestAnimationFrame(updateUI);
+    }
+    animFrameId = requestAnimationFrame(updateUI);
+  } else {
+    stopPlayback();
+  }
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  const btn = document.getElementById('playBtn');
+  btn.classList.remove('playing');
+  document.getElementById('playIcon').textContent = '▶';
+  document.getElementById('playLabel').textContent = '播放 Demo';
+  document.getElementById('playStatus').textContent = 'Web Audio · 合成器模拟 · 建议佩戴耳机';
+}
+</script>
+
+</body>
+</html>
