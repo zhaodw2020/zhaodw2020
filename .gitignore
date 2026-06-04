@@ -28,3 +28,10 @@ workspace/*
 .DS_Store
 *.swp
 *.swo
+# Agent runtime files
+AGENTS.md
+Claude.md
+codex.md
+memories.md
+projects.md
+.codex.*
