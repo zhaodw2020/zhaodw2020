@@ -1,31 +1,18 @@
-# Claude 分支：忽略 Codex 工作树
+# main 分支：稳定基线，忽略所有 agent 文件
 /.claude/
 /.codex/
+AGENTS.md
+Claude.md
+codex.md
+memories.md
+projects.md
 
-# 忽略 workspace 内容（文件保留在磁盘上，但不提交到 git）
+# workspace 内容不提交
 workspace/*
-!workspace/AGENTS.md
 
-# 忽略二进制文件
-*.pdf
-*.docx
-*.pptx
-*.pages
-*.bmp
-*.tif
-*.jpg
-*.jpeg
-*.png
-*.gif
-*.ico
-*.exe
-*.dll
-*.so
-*.dylib
-*.ds_store
+# 二进制文件
+*.pdf *.docx *.pptx *.pages *.bmp *.tif *.jpg *.jpeg *.png *.gif
+*.ico *.exe *.dll *.so *.dylib *.ds_store
 
-# 虚拟环境和系统文件
-.venv/
-.DS_Store
-*.swp
-*.swo
+# 系统和虚拟环境
+.venv/ .DS_Store *.swp *.swo
