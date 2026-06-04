@@ -2,6 +2,39 @@
 
 > 最后更新：2026-06-04
 
+## Git 分支隔离规范
+
+为避免 Codex 和 Claude 在同一目录工作时互相覆盖，采用 Git 分支隔离：
+
+```
+main ─── 合并目标（只接受 merge，不直接在上面工作）
+  ├── claude ─── Claude 的工作分支
+  └── codex  ─── Codex 的工作分支
+```
+
+**工作流程：**
+
+1. Claude 始终在 `claude` 分支上读写文件
+2. Codex 始终在 `codex` 分支上读写文件
+3. 各自完成任务后 commit 到自己的分支
+4. 需要合并时，由你 review 后 merge 到 `main`
+
+**首次使用：**
+```bash
+# Claude 使用
+git checkout claude
+
+# Codex 使用
+git checkout codex
+```
+
+**冲突预防规则：**
+- 不同时在两个 agent 上操作同一个文件
+- 如果两个 agent 都要改同一文件，先完成一方、merge 到 main，另一方再从 main 拉取
+- 各自在自己的分支上自由工作，互不影响
+
+---
+
 ## 任务归档（Claude 历史任务输出）
 
 ```
