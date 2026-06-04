@@ -1,15 +1,16 @@
-# Codex 分支：忽略 Claude 工作树
+# Codex 分支：.claude/ 和 Claude 文件是 Claude 的，忽略
 /.claude/
+AGENTS.md
+Claude.md
+memories.md
+projects.md
 
-# 忽略 workspace 内容（保留 AGENTS.md）
+# workspace 内容不提交
 workspace/*
-!workspace/AGENTS.md
 
-# 忽略二进制文件
+# 二进制文件（保留在原目录）
 *.pdf *.docx *.pptx *.pages *.bmp *.tif *.jpg *.jpeg *.png *.gif
-*.ico *.exe *.dll *.so *.dylib
+*.ico *.exe *.dll *.so *.dylib *.ds_store
 
 # 系统和虚拟环境
-.venv/
-.DS_Store
-*.swp *.swo
+.venv/ .DS_Store *.swp *.swo
