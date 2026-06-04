@@ -84,3 +84,25 @@ zhaodw2020/
 - 偏执行，少计划：不要求批准再做，能直接做的事直接做完。
 - 完整交付：一个任务做完才结束，不半途而废。
 - 中文回复，清晰但自然，不啰嗦。
+
+## 记忆系统 (Memory System)
+
+每轮对话的上下文独立存档在 `workspace/memory-system/`：
+
+```
+memory-system/
+├── index.jsonl        ← 全部会话索引（JSONL，每行一条）
+├── recent.md          ← 最近3场会话摘要（启动时优先读取）
+├── sessions/          ← 每轮独立目录
+│   └── YYYY-MM-DD_NNN-title/readme.md
+└── bin/               ← 辅助脚本
+    ├── list-recent.sh    ← 列出最近会话
+    ├── read-session.sh   ← 读取指定会话 read-session.sh <id>
+    └── save-session.sh   ← 保存新会话（手动或脚本调用）
+```
+
+**使用规则**：
+1. 启动时先读 `recent.md`，再按需读 `index.jsonl` 找到更多历史
+2. 每次任务完成后写一条新记录到 `index.jsonl`，创建 `sessions/` 下独立目录
+3. 同时更新 `recent.md` 为最近3场摘要
+4. `bin/cleanup-old.sh` 自动清理超3个月的记录

@@ -1,0 +1,3 @@
+{"id":"001","date":"2026-06-04","time":"00:08-01:20","title":"文件归档：将散落历史文件归类到 workspace","dir":"2026-06-04_001-file-archive","tags":["归档","workspace","Claude文件","医院运营","甲状腺"],"files":32,"summary":"从 ~/Documents/文稿分类/ 四个分散位置找回 32 个文件，归入医院运营管理/01-04/、甲状腺管理方案/学术/、docs/医学参考/、scripts/"}
+{"id":"002","date":"2026-06-04","time":"01:30-02:20","title":"Codex 任务梳理与文件归类","dir":"2026-06-04_002-codex-task-cleanup","tags":["归档","Codex原创","桌面应用","Electron","NHC编码"],"files":9,"summary":"梳理 Codex 记忆中的 7 组任务，将桌面应用、Electron筛查系统源码、NHC编码PDF、学术文档归入 workspace"}
+{"id":"003","date":"2026-06-04","time":"02:30-03:10","title":"搭建记忆系统","dir":"2026-06-04_003-memory-system","tags":["系统","记忆","持久化"],"files":12,"summary":"搭建 workspace/memory-system/ 结构化记忆系统，含会话归档、索引、检索脚本和3个月保留策略"}
