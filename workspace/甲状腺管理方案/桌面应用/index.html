@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>甲状腺结节管理系统</title>
+<style>
+:root {
+  --primary: #1a5276;
+  --primary-light: #2980b9;
+  --primary-bg: #eaf2f8;
+  --accent: #27ae60;
+  --danger: #c0392b;
+  --warning: #f39c12;
+  --text: #2c3e50;
+  --text-secondary: #7f8c8d;
+  --border: #dce1e6;
+  --bg: #f5f6fa;
+  --card-bg: #ffffff;
+  --sidebar-width: 320px;
+  --header-height: 56px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; font-size: 14px; color: var(--text); background: var(--bg); }
+input, select, textarea, button { font-family: inherit; font-size: inherit; }
+
+/* Layout */
+.app-header {
+  height: var(--header-height);
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  position: relative;
+  z-index: 10;
+}
+.app-header h1 { font-size: 17px; font-weight: 600; letter-spacing: .5px; flex:1; }
+.app-header .header-actions { display: flex; gap: 8px; }
+.app-header button {
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background .2s;
+  white-space: nowrap;
+}
+.app-header button:hover { background: rgba(255,255,255,.25); }
+
+.app-body {
+  display: flex;
+  height: calc(100vh - var(--header-height));
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: var(--card-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-search {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-search input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  font-size: 13px;
+  background: var(--bg);
+}
+.sidebar-search input:focus { border-color: var(--primary-light); }
+.sidebar-stats {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.sidebar-stats span { font-weight: 500; color: var(--text); }
+.patient-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.patient-item {
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background .15s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.patient-item:hover { background: var(--primary-bg); }
+.patient-item.active { background: #d4e6f1; border-left: 3px solid var(--primary); }
+.patient-item .pi-name { font-weight: 600; font-size: 14px; }
+.patient-item .pi-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.patient-item .pi-gender { font-size: 12px; color: var(--text-secondary); }
+.patient-item .pi-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--primary-bg);
+  color: var(--primary);
+}
+
+/* Main content */
+.main-content {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-secondary);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: .3; }
+.empty-state p { font-size: 15px; }
+
+/* Form */
+.form-card {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.form-section {
+  margin-bottom: 24px;
+}
+.form-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--primary);
+  letter-spacing: .5px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+.form-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.full { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; }
+.form-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: none;
+  transition: border-color .2s;
+  background: white;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 2px rgba(41,128,185,.12);
+}
+.form-group textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+.form-group .age-display {
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Buttons */
+.btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #1a3e5c; }
+.btn-success { background: var(--accent); color: white; }
+.btn-success:hover { background: #219a52; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #a93226; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-outline:hover { background: var(--bg); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.form-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+  min-width: 400px;
+  max-width: 500px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+.modal h3 { margin-bottom: 14px; font-size: 16px; }
+.modal textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+.modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+.hidden { display: none !important; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2c3e50;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 13px;
+  z-index: 200;
+  animation: toast-in .3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app-body { flex-direction: column; }
+  .sidebar { width: 100%; min-width: auto; max-height: 40vh; }
+  .main-content { padding: 14px; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row.three-col { grid-template-columns: 1fr; }
+  .modal { min-width: auto; width: 90%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #aaa; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🏥 甲状腺结节管理</h1>
+  <div class="header-actions">
+    <button onclick="exportJSON()">📤 导出数据</button>
+    <button onclick="showImportModal()">📥 导入数据</button>
+    <button onclick="exportCSV()">📋 导出CSV</button>
+    <button onclick="addPatient()">＋ 新增患者</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="🔍 搜索姓名 / 身份证 / B超诊断..." oninput="renderList()" autocomplete="off">
+    </div>
+    <div class="sidebar-stats">
+      <span>患者总数 <b id="totalCount">0</b></span>
+      <span>男 <b id="maleCount">0</b> · 女 <b id="femaleCount">0</b></span>
+    </div>
+    <div class="patient-list" id="patientList"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+    <div class="empty-state" id="emptyState">
+      <div class="icon">📋</div>
+      <p>选择一个患者查看详情，或点击「新增患者」添加记录</p>
+    </div>
+    <div id="detailForm" class="hidden">
+      <div class="form-card">
+        <input type="hidden" id="recordId">
+
+        <div class="form-section">
+          <div class="form-section-title">基本信息</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>姓名 *</label>
+              <input id="field_name" placeholder="请输入患者姓名">
+            </div>
+            <div class="form-group">
+              <label>性别 *</label>
+              <select id="field_gender"><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select>
+            </div>
+          </div>
+          <div class="form-row three-col">
+            <div class="form-group">
+              <label>身份证号码</label>
+              <input id="field_idcard" placeholder="18位身份证号，自动计算年龄" oninput="calcAgeFromID()" maxlength="18">
+            </div>
+            <div class="form-group">
+              <label>年龄</label>
+              <div class="age-display" id="field_age_display">—</div>
+            </div>
+            <div class="form-group">
+              <label>手机号</label>
+              <input id="field_phone" placeholder="11位手机号" maxlength="11">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">病史信息</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>主诉</label>
+              <textarea id="field_chief_complaint" rows="2" placeholder="如：发现颈部肿块1周"></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>现病史</label>
+              <textarea id="field_present_illness" rows="3" placeholder="详细描述发病经过、诊疗过程..."></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>主要既往史</label>
+              <textarea id="field_past_history" rows="2" placeholder="如：高血压病史5年、甲状腺手术史..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">体检与检查</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>体检颈部情况</label>
+              <textarea id="field_physical_exam" rows="2" placeholder="如：颈软，甲状腺Ⅰ°肿大，无压痛..."></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>B超检查描述</label>
+              <textarea id="field_us_description" rows="3" placeholder="详细描述超声所见：大小、形态、边界、回声、钙化、血流等"></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>B超诊断</label>
+              <textarea id="field_us_diagnosis" rows="2" placeholder="如：甲状腺左叶实性结节（TI-RADS 3类）"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">诊疗方案</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>临床诊断</label>
+              <textarea id="field_clinical_diagnosis" rows="2" placeholder="如：结节性甲状腺肿"></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>诊治建议</label>
+              <textarea id="field_treatment_plan" rows="2" placeholder="如：建议每3月复查甲状腺超声，动态观察"></textarea>
+            </div>
+          </div>
+          <div class="form-row three-col">
+            <div class="form-group">
+              <label>随访时间</label>
+              <input id="field_followup" type="date">
+            </div>
+            <div class="form-group">
+              <label>主管医助</label>
+              <input id="field_assistant" placeholder="医助姓名">
+            </div>
+            <div class="form-group">
+              <label>主管医生</label>
+              <input id="field_doctor" placeholder="医生姓名">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveRecord()">💾 保存</button>
+          <button class="btn btn-success" onclick="saveAndNew()" title="保存当前记录并新建下一个">➕ 保存并新建</button>
+          <button class="btn btn-outline" onclick="clearForm()">✕ 取消</button>
+          <button class="btn btn-danger" onclick="deleteRecord()" style="margin-left:auto">🗑 删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div id="importModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>导入数据</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">粘贴JSON格式数据或选择CSV文件导入（将覆盖同名患者）</p>
+    <textarea id="importText" placeholder='[{"id":"...","name":"张三","gender":"女","age":35,...}]'></textarea>
+    <p style="font-size:12px;color:var(--text-secondary);margin-top:8px;">
+      <label><input type="checkbox" id="importClearCheck"> 导入前清除所有现有数据</label>
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="importJSON()">导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data Store =====
+const STORAGE_KEY = 'thyroid_nodule_mgmt';
+let patients = [];
+let selectedId = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    patients = raw ? JSON.parse(raw) : [];
+  } catch(e) { patients = []; }
+}
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+}
+
+// ===== ID → Age =====
+function calcAgeFromID() {
+  const id = document.getElementById('field_idcard').value.replace(/\s/g, '');
+  const display = document.getElementById('field_age_display');
+  if (id.length !== 18) { display.textContent = '—'; display.style.color = ''; return; }
+  const birthYear = parseInt(id.substring(6, 10));
+  const birthMonth = parseInt(id.substring(10, 12));
+  const birthDay = parseInt(id.substring(12, 14));
+  if (isNaN(birthYear)) { display.textContent = '—'; return; }
+  const today = new Date();
+  let age = today.getFullYear() - birthYear;
+  const mDiff = today.getMonth() + 1 - birthMonth;
+  if (mDiff < 0 || (mDiff === 0 && today.getDate() < birthDay)) age--;
+  display.textContent = age + ' 岁';
+  display.style.color = 'var(--primary)';
+  // Store computed age as data attribute for saving
+  display.dataset.age = age;
+}
+
+// ===== Render Patient List =====
+function renderList() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = document.getElementById('patientList');
+  const filtered = q ? patients.filter(p =>
+    (p.name||'').toLowerCase().includes(q) ||
+    (p.idcard||'').includes(q) ||
+    (p.us_diagnosis||'').toLowerCase().includes(q) ||
+    (p.clinical_diagnosis||'').toLowerCase().includes(q)
+  ) : [...patients];
+  
+  filtered.sort((a,b) => (b.createdAt||'') > (a.createdAt||'') ? 1 : -1);
+  
+  document.getElementById('totalCount').textContent = patients.length;
+  document.getElementById('maleCount').textContent = patients.filter(p=>p.gender==='男').length;
+  document.getElementById('femaleCount').textContent = patients.filter(p=>p.gender==='女').length;
+
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:13px;">' +
+      (q ? '未找到匹配的患者' : '暂无患者数据') + '</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(p => `
+    <div class="patient-item ${selectedId === p.id ? 'active' : ''}" onclick="selectPatient('${p.id}')">
+      <div>
+        <div class="pi-name">${escHtml(p.name || '未知')}</div>
+        <div class="pi-meta">${p.idcard ? p.idcard.slice(0,4)+'********'+p.idcard.slice(-4) : ''} ${p.followup ? '· 随访 '+p.followup : ''}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pi-gender">${p.gender||''} ${p.age||''}</div>
+        ${p.us_diagnosis ? '<div class="pi-badge">'+escHtml(p.us_diagnosis.slice(0,14))+'</div>' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ===== Select / Form =====
+function selectPatient(id) {
+  selectedId = id;
+  renderList();
+  const p = patients.find(x => x.id === id);
+  if (p) populateForm(p);
+}
+
+function populateForm(p) {
+  document.getElementById('recordId').value = p.id;
+  document.getElementById('field_name').value = p.name || '';
+  document.getElementById('field_gender').value = p.gender || '';
+  document.getElementById('field_idcard').value = p.idcard || '';
+  document.getElementById('field_phone').value = p.phone || '';
+  document.getElementById('field_chief_complaint').value = p.chief_complaint || '';
+  document.getElementById('field_present_illness').value = p.present_illness || '';
+  document.getElementById('field_past_history').value = p.past_history || '';
+  document.getElementById('field_physical_exam').value = p.physical_exam || '';
+  document.getElementById('field_us_description').value = p.us_description || '';
+  document.getElementById('field_us_diagnosis').value = p.us_diagnosis || '';
+  document.getElementById('field_clinical_diagnosis').value = p.clinical_diagnosis || '';
+  document.getElementById('field_treatment_plan').value = p.treatment_plan || '';
+  document.getElementById('field_followup').value = p.followup || '';
+  document.getElementById('field_assistant').value = p.assistant || '';
+  document.getElementById('field_doctor').value = p.doctor || '';
+  
+  const ageDisplay = document.getElementById('field_age_display');
+  ageDisplay.textContent = p.age ? p.age + ' 岁' : '—';
+  ageDisplay.dataset.age = p.age || '';
+  ageDisplay.style.color = p.age ? 'var(--primary)' : '';
+  
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('detailForm').classList.remove('hidden');
+  
+  // Scroll to top of form
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+function clearForm() {
+  selectedId = null;
+  renderList();
+  document.getElementById('recordId').value = '';
+  document.getElementById('field_name').value = '';
+  document.getElementById('field_gender').value = '';
+  document.getElementById('field_idcard').value = '';
+  document.getElementById('field_phone').value = '';
+  document.getElementById('field_chief_complaint').value = '';
+  document.getElementById('field_present_illness').value = '';
+  document.getElementById('field_past_history').value = '';
+  document.getElementById('field_physical_exam').value = '';
+  document.getElementById('field_us_description').value = '';
+  document.getElementById('field_us_diagnosis').value = '';
+  document.getElementById('field_clinical_diagnosis').value = '';
+  document.getElementById('field_treatment_plan').value = '';
+  document.getElementById('field_followup').value = '';
+  document.getElementById('field_assistant').value = '';
+  document.getElementById('field_doctor').value = '';
+  document.getElementById('field_age_display').textContent = '—';
+  document.getElementById('field_age_display').dataset.age = '';
+  document.getElementById('field_age_display').style.color = '';
+  
+  document.getElementById('detailForm').classList.add('hidden');
+  document.getElementById('emptyState').classList.remove('hidden');
+}
+
+function addPatient() {
+  clearForm();
+  selectedId = null;
+  renderList();
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('detailForm').classList.remove('hidden');
+  document.getElementById('field_name').focus();
+}
+
+// ===== Save / Delete =====
+function getFormData() {
+  const ageDisplay = document.getElementById('field_age_display');
+  return {
+    name: document.getElementById('field_name').value.trim(),
+    gender: document.getElementById('field_gender').value,
+    idcard: document.getElementById('field_idcard').value.trim(),
+    age: ageDisplay.dataset.age ? parseInt(ageDisplay.dataset.age) : '',
+    phone: document.getElementById('field_phone').value.trim(),
+    chief_complaint: document.getElementById('field_chief_complaint').value.trim(),
+    present_illness: document.getElementById('field_present_illness').value.trim(),
+    past_history: document.getElementById('field_past_history').value.trim(),
+    physical_exam: document.getElementById('field_physical_exam').value.trim(),
+    us_description: document.getElementById('field_us_description').value.trim(),
+    us_diagnosis: document.getElementById('field_us_diagnosis').value.trim(),
+    clinical_diagnosis: document.getElementById('field_clinical_diagnosis').value.trim(),
+    treatment_plan: document.getElementById('field_treatment_plan').value.trim(),
+    followup: document.getElementById('field_followup').value,
+    assistant: document.getElementById('field_assistant').value.trim(),
+    doctor: document.getElementById('field_doctor').value.trim()
+  };
+}
+
+function validateForm(data) {
+  if (!data.name) { showToast('请输入患者姓名'); return false; }
+  if (!data.gender) { showToast('请选择性别'); return false; }
+  if (data.idcard && data.idcard.length !== 18) { showToast('身份证号码应为18位'); return false; }
+  if (data.phone && !/^1\d{10}$/.test(data.phone)) { showToast('手机号格式不正确（11位数字）'); return false; }
+  return true;
+}
+
+function saveRecord() {
+  const data = getFormData();
+  if (!validateForm(data)) return;
+  
+  const id = document.getElementById('recordId').value;
+  const now = new Date().toISOString();
+  
+  if (id && patients.find(p => p.id === id)) {
+    // Update existing
+    const idx = patients.findIndex(p => p.id === id);
+    patients[idx] = { ...patients[idx], ...data, updatedAt: now };
+  } else {
+    // Create new
+    data.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+    data.createdAt = now;
+    data.updatedAt = now;
+    patients.push(data);
+  }
+  saveData();
+  selectedId = data.id;
+  populateForm(data);
+  renderList();
+  showToast('保存成功 ✓');
+}
+
+function saveAndNew() {
+  const data = getFormData();
+  if (!validateForm(data)) return;
+  
+  const id = document.getElementById('recordId').value;
+  const now = new Date().toISOString();
+  
+  if (id && patients.find(p => p.id === id)) {
+    const idx = patients.findIndex(p => p.id === id);
+    patients[idx] = { ...patients[idx], ...data, updatedAt: now };
+    saveData();
+  } else {
+    data.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+    data.createdAt = now;
+    data.updatedAt = now;
+    patients.push(data);
+    saveData();
+  }
+  
+  // Clear form for new entry
+  selectedId = null;
+  renderList();
+  const formFields = ['field_name','field_gender','field_idcard','field_phone','field_chief_complaint',
+    'field_present_illness','field_past_history','field_physical_exam','field_us_description',
+    'field_us_diagnosis','field_clinical_diagnosis','field_treatment_plan','field_followup',
+    'field_assistant','field_doctor'];
+  formFields.forEach(f => document.getElementById(f).value = '');
+  document.getElementById('field_age_display').textContent = '—';
+  document.getElementById('field_age_display').dataset.age = '';
+  document.getElementById('field_age_display').style.color = '';
+  document.getElementById('recordId').value = '';
+  document.getElementById('field_name').focus();
+  showToast('已保存 ✓ 可继续录入下一位患者');
+}
+
+function deleteRecord() {
+  const id = document.getElementById('recordId').value;
+  if (!id) return;
+  if (!confirm('确定要删除该患者记录吗？此操作不可撤销。')) return;
+  patients = patients.filter(p => p.id !== id);
+  saveData();
+  clearForm();
+  renderList();
+  showToast('已删除');
+}
+
+// ===== Export / Import =====
+function exportJSON() {
+  if (!patients.length) { showToast('暂无数据可导出'); return; }
+  const blob = new Blob([JSON.stringify(patients, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `甲状腺结节管理_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`已导出 ${patients.length} 条记录`);
+}
+
+function showImportModal() {
+  document.getElementById('importText').value = '';
+  document.getElementById('importClearCheck').checked = false;
+  document.getElementById('importModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('importModal').classList.add('hidden');
+}
+
+function importJSON() {
+  const text = document.getElementById('importText').value.trim();
+  const clearFirst = document.getElementById('importClearCheck').checked;
+  if (!text) { showToast('请粘贴要导入的数据'); return; }
+  try {
+    const data = JSON.parse(text);
+    if (!Array.isArray(data)) { showToast('数据格式错误：应为数组'); return; }
+    if (clearFirst) patients = [];
+    let imported = 0, updated = 0;
+    for (const item of data) {
+      // Map fields - support both English and Chinese key formats
+      const record = {
+        id: item.id || 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+        name: item.name || item.姓名 || '',
+        gender: item.gender || item.性别 || '',
+        age: item.age || item.年龄 || '',
+        idcard: item.idcard || item.身份证号码 || item.身份证 || '',
+        phone: item.phone || item.手机号 || '',
+        chief_complaint: item.chief_complaint || item.主诉 || '',
+        present_illness: item.present_illness || item.现病史 || '',
+        past_history: item.past_history || item.既往史 || item.主要既往史 || '',
+        physical_exam: item.physical_exam || item.体检颈部情况 || '',
+        us_description: item.us_description || item.B超检查描述 || '',
+        us_diagnosis: item.us_diagnosis || item.B超诊断 || item.结论 || '',
+        clinical_diagnosis: item.clinical_diagnosis || item.临床诊断 || item.诊断 || '',
+        treatment_plan: item.treatment_plan || item.诊治建议 || item.处理意见 || '',
+        followup: item.followup || item.随访时间 || '',
+        assistant: item.assistant || item.主管医助 || '',
+        doctor: item.doctor || item.主管医生 || '',
+        createdAt: item.createdAt || new Date().toISOString(),
+        updatedAt: item.updatedAt || new Date().toISOString()
+      };
+      const existing = patients.findIndex(p => p.id === record.id);
+      if (existing >= 0) {
+        patients[existing] = { ...patients[existing], ...record };
+        updated++;
+      } else {
+        patients.push(record);
+        imported++;
+      }
+    }
+    saveData();
+    closeModal();
+    clearForm();
+    renderList();
+    showToast(`导入完成：新增 ${imported} 条，更新 ${updated} 条`);
+  } catch(e) {
+    showToast('数据解析失败：' + e.message);
+  }
+}
+
+function exportCSV() {
+  if (!patients.length) { showToast('暂无数据可导出'); return; }
+  const headers = ['姓名','性别','年龄','身份证号码','手机号','主诉','现病史','主要既往史','体检颈部情况','B超检查描述','B超诊断','临床诊断','诊治建议','随访时间','主管医助','主管医生'];
+  const fields = ['name','gender','age','idcard','phone','chief_complaint','present_illness','past_history','physical_exam','us_description','us_diagnosis','clinical_diagnosis','treatment_plan','followup','assistant','doctor'];
+  
+  // BOM for Excel Chinese compatibility
+  let csv = '\uFEFF' + headers.join(',') + '\n';
+  for (const p of patients) {
+    const row = fields.map(f => {
+      let val = (p[f] || '').toString();
+      // Escape CSV
+      if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+        val = '"' + val.replace(/"/g, '""') + '"';
+      }
+      return val;
+    });
+    csv += row.join(',') + '\n';
+  }
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `甲状腺结节管理_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV已导出（可用Excel打开）');
+}
+
+// ===== Toast =====
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// ===== Keyboard shortcuts =====
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    saveRecord();
+  }
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+
+// ===== Init =====
+loadData();
+renderList();
+clearForm();
+</script>
+</body>
+</html>
