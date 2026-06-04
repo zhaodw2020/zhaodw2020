@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>甲状腺结节管理与随访方案</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0f0b16;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.07);
+    --accent: #4fc3f7;
+    --accent2: #81c784;
+    --accent3: #ffb74d;
+    --accent4: #ef5350;
+    --text: #e0e0e0;
+    --text-dim: #909090;
+    --text-bright: #fff;
+    --border: rgba(255,255,255,0.08);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(79,195,247,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 70% 20%, rgba(129,199,132,0.04) 0%, transparent 60%),
+      linear-gradient(180deg, #0f0b16 0%, #12101e 40%, #0f0b16 100%);
+    z-index: 0;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    border: 1px solid rgba(79,195,247,0.3);
+    padding: 0.3rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    color: var(--text-dim);
+    max-width: 650px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; }
+
+  .section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    border: 1px solid rgba(79,195,247,0.2);
+    padding: 0.25rem 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  /* Risk matrix */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .risk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: background 0.3s;
+    border-top: 3px solid transparent;
+  }
+
+  .risk-card:hover { background: var(--surface-hover); }
+  .risk-card.level-2 { border-top-color: var(--accent2); }
+  .risk-card.level-3 { border-top-color: var(--accent3); }
+  .risk-card.level-4 { border-top-color: var(--accent4); }
+  .risk-card.level-1 { border-top-color: var(--accent); }
+
+  .risk-label { font-size: 0.7rem; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  .risk-label.l2 { color: var(--accent2); }
+  .risk-label.l3 { color: var(--accent3); }
+  .risk-label.l4 { color: var(--accent4); }
+  .risk-label.l1 { color: var(--accent); }
+
+  .risk-title { font-size: 1.1rem; font-weight: 700; color: var(--text-bright); margin-bottom: 0.5rem; }
+  .risk-detail { font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; }
+  .risk-freq {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  /* Timeline */
+  .timeline { position: relative; margin: 2rem 0; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .tl-item { position: relative; padding-left: 50px; margin-bottom: 2rem; }
+  .tl-dot {
+    position: absolute;
+    left: 14px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+  }
+  .tl-dot.dot-blue { border-color: var(--accent); background: rgba(79,195,247,0.15); }
+  .tl-dot.dot-green { border-color: var(--accent2); background: rgba(129,199,132,0.15); }
+  .tl-dot.dot-orange { border-color: var(--accent3); background: rgba(255,183,77,0.15); }
+  .tl-dot.dot-red { border-color: var(--accent4); background: rgba(239,83,80,0.15); }
+
+  .tl-time { font-size: 0.75rem; color: var(--text-dim); }
+  .tl-title { font-size: 1rem; font-weight: 500; color: var(--text-bright); margin: 0.2rem 0; }
+  .tl-desc { font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; }
+
+  /* Table */
+  .sched-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+  .sched-table th {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    font-size: 0.75rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+  .sched-table td {
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+  .sched-table td:first-child { color: var(--text-bright); font-weight: 500; }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(79,195,247,0.06) 0%, rgba(79,195,247,0.02) 100%);
+    border: 1px solid rgba(79,195,247,0.12);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .highlight-box-title { font-weight: 500; color: var(--accent); margin-bottom: 0.5rem; }
+  .highlight-box p { font-size: 0.9rem; line-height: 1.8; color: var(--text-dim); }
+
+  /* Person roles */
+  .person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+    transition: background 0.3s;
+  }
+
+  .person-card:hover { background: var(--surface-hover); }
+  .person-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .person-name { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); }
+  .person-role { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  .footer {
+    text-align: center;
+    padding: 3rem 2rem 4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-text { font-size: 0.75rem; color: var(--text-dim); }
+
+  @media (max-width: 600px) {
+    .hero-stats { gap: 0.8rem; }
+    .risk-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">THYROID NODULE MANAGEMENT</div>
+    <div class="hero-title">甲状腺结节管理<br>与随访方案</div>
+    <div class="hero-sub">
+      基于2026年3月—6月甲状腺专科门诊224例患者数据，结合TI-RADS分级标准及国内外最新指南制定的分层管理与随访方案。
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">224</div><div class="stat-label">总就诊人数</div></div>
+      <div class="stat-item"><div class="stat-num">110</div><div class="stat-label">需3月随访</div></div>
+      <div class="stat-item"><div class="stat-num">14</div><div class="stat-label">需优先干预</div></div>
+      <div class="stat-item"><div class="stat-num">23</div><div class="stat-label">正常/年度复查</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 风险分层 ===== -->
+<section class="section">
+  <div class="section-tag">RISK STRATIFICATION</div>
+  <div class="section-title">风险分层管理体系</div>
+  <div class="section-desc">
+    根据TI-RADS分类及临床特征，将患者分为四个管理等级。分级依据参考ACR TI-RADS及中国甲状腺结节和分化型甲状腺癌诊治指南（2023版）。
+  </div>
+
+  <div class="risk-grid">
+    <div class="risk-card level-1">
+      <div class="risk-label l1">Ⅰ 级 · 低风险</div>
+      <div class="risk-title">TI-RADS 1-2 类</div>
+      <div class="risk-detail">良性结节（胶样结节、囊性结节），恶性风险 &lt;2%。包括甲状腺、甲状旁腺未见明显异常者。<br><br>本组占比：<strong>~37%</strong></div>
+      <div class="risk-freq">随访频率：每12个月</div>
+    </div>
+
+    <div class="risk-card level-2">
+      <div class="risk-label l2">Ⅱ 级 · 中低风险</div>
+      <div class="risk-title">TI-RADS 3 类</div>
+      <div class="risk-detail">实性/囊实性结节，恶性风险 2-5%。需短期随访观察结节大小及形态变化。本组最大群体。<br><br>本组占比：<strong>~43%</strong></div>
+      <div class="risk-freq">随访频率：每3-6个月</div>
+    </div>
+
+    <div class="risk-card level-3">
+      <div class="risk-label l3">Ⅲ 级 · 中高风险</div>
+      <div class="risk-title">TI-RADS 4a 类</div>
+      <div class="risk-detail">低度可疑恶性结节（恶性风险 5-10%），特征包括纵横比&gt;1、微钙化、边界不规则等。建议缩短随访周期。<br><br>本组占比：<strong>~6%</strong></div>
+      <div class="risk-freq">随访频率：每3个月 + 考虑穿刺</div>
+    </div>
+
+    <div class="risk-card level-4">
+      <div class="risk-label l4">Ⅳ 级 · 高风险</div>
+      <div class="risk-title">TI-RADS 4b-5 类</div>
+      <div class="risk-detail">高度可疑恶性结节（恶性风险 &gt;10%），具备多个恶性超声特征。需立即安排FNA或手术干预，不单纯依赖随访。<br><br>本组占比：<strong>~0.4%</strong></div>
+      <div class="risk-freq">处理方式：穿刺活检 / 手术</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">⚠ 特殊情况管理</div>
+    <p>
+      <strong>合并弥漫性病变/桥本甲状腺炎（~4.5%）：</strong>需同步监测甲状腺功能（TSH、FT3、FT4、TPOAb、TgAb），桥本甲状腺炎患者甲状腺结节恶性风险略高于普通人群，随访中应关注结节形态变化。<br>
+      <strong>甲状腺术后患者（~1%）：</strong>术后随访需同时监测甲状腺功能及甲状腺超声，关注肿瘤复发迹象及甲状旁腺功能。<br>
+      <strong>颈部淋巴结肿大（合并出现约15%）：</strong>需鉴别炎性 vs 转移性肿大，结合超声特征（淋巴门结构、形态、血流）综合判断。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 随访内容 ===== -->
+<section class="section">
+  <div class="section-tag">FOLLOW-UP PROTOCOL</div>
+  <div class="section-title">随访内容与规范</div>
+  <div class="section-desc">
+    每次随访包含标准化评估流程，确保结节变化的可追溯性和可比性。
+  </div>
+
+  <table class="sched-table">
+    <tr><th style="width:25%">项目</th><th style="width:55%">具体内容</th><th style="width:20%">频次</th></tr>
+    <tr>
+      <td>甲状腺超声</td>
+      <td>记录结节位置、大小（三维径线）、形态、边界、内部回声、钙化类型、纵横比、血流信号。与既往超声对比，测量变化率。</td>
+      <td>按TI-RADS分级</td>
+    </tr>
+    <tr>
+      <td>甲状腺功能</td>
+      <td>TSH、FT3、FT4。桥本患者加测TPOAb、TgAb。甲亢/甲减患者每3-6个月复查。</td>
+      <td>每3-12个月</td>
+    </tr>
+    <tr>
+      <td>颈部淋巴结评估</td>
+      <td>颈部淋巴结分区扫查（I-VI区），记录大小、形态、淋巴门结构、有无钙化/坏死。</td>
+      <td>随超声同步</td>
+    </tr>
+    <tr>
+      <td>临床症状问询</td>
+      <td>颈部不适、吞咽困难、声音嘶哑、呼吸不畅、颈部包块增大等压迫症状。</td>
+      <td>每次随访</td>
+    </tr>
+    <tr>
+      <td>体格检查</td>
+      <td>甲状腺触诊（大小、质地、结节、压痛）、颈部淋巴结触诊。</td>
+      <td>每次随访</td>
+    </tr>
+    <tr>
+      <td>FNA穿刺（必要时）</td>
+      <td>TI-RADS 4a类结节＞1cm、4b类及以上、3类结节生长迅速（体积增长＞50%或径线增长＞2mm/年）。</td>
+      <td>按需</td>
+    </tr>
+  </table>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">📐 结节体积变化判定标准</div>
+    <p>
+      <strong>显著增长（需缩短随访或考虑穿刺）：</strong><br>
+      ① 最大径线增加 ≥ 2mm（至少2个切面确认）<br>
+      ② 体积增加 ≥ 50%（体积 = 长×宽×高 × 0.524）<br>
+      ③ 出现新的可疑超声特征（微钙化、纵横比&gt;1、边界模糊）<br><br>
+      <strong>稳定（维持原随访计划）：</strong><br>
+      结节径线无显著变化，超声特征无明显改变。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 随访时间线 ===== -->
+<section class="section">
+  <div class="section-tag">TIMELINE</div>
+  <div class="section-title">随访时间轴</div>
+  <div class="section-desc">根据初始TI-RADS分级确定随访起点和周期，实现分层管理。</div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot dot-green"></div>
+      <div class="tl-time">基线（初诊）</div>
+      <div class="tl-title">首次专科门诊评估</div>
+      <div class="tl-desc">
+        完成甲状腺超声（含TI-RADS分级）、甲状腺功能全套（TSH/FT3/FT4/TPOAb/TgAb）、颈部淋巴结评估、临床症状问询及体格检查。确定患者分级，制定个体化随访计划。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot dot-blue"></div>
+      <div class="tl-time">3个月后</div>
+      <div class="tl-title">首次短期复查</div>
+      <div class="tl-desc">
+        <strong>适用人群：</strong>TI-RADS 3类、4a类、合并弥漫性病变、桥本甲状腺炎患者<br>
+        <strong>检查项目：</strong>甲状腺超声 + 甲状腺功能 + 颈部淋巴结评估<br>
+        <strong>评估要点：</strong>结节大小变化率、超声特征变化、甲功动态
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot dot-orange"></div>
+      <div class="tl-time">6个月后</div>
+      <div class="tl-title">中期评估</div>
+      <div class="tl-desc">
+        <strong>适用人群：</strong>3个月复查稳定者继续本周期；4a类第一次复查稳定者可转为6个月周期<br>
+        <strong>检查项目：</strong>甲状腺超声 + 甲状腺功能<br>
+        <strong>决策点：</strong>结节稳定→维持原周期；结节增长→缩短为3个月或建议穿刺
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot dot-blue"></div>
+      <div class="tl-time">12个月后</div>
+      <div class="tl-title">年度复查</div>
+      <div class="tl-desc">
+        <strong>适用人群：</strong>TI-RADS 1-2类、连续两次3个月复查稳定的TI-RADS 3类转为年度复查<br>
+        <strong>检查项目：</strong>甲状腺超声（+甲功）<br>
+        <strong>长期管理：</strong>连续2年稳定者可延长至每2年复查
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot dot-red"></div>
+      <div class="tl-time">随时／按需</div>
+      <div class="tl-title">紧急就诊指征</div>
+      <div class="tl-desc">
+        <strong>立即就医：</strong>① 颈部包块短期内迅速增大 ② 新发声音嘶哑 ③ 吞咽困难或呼吸不畅 ④ 颈部疼痛 ⑤ 超声提示TI-RADS 4b类及以上 ⑥ FNA提示恶性或可疑恶性
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 人员分工 ===== -->
+<section class="section">
+  <div class="section-tag">TEAM ROLES</div>
+  <div class="section-title">随访团队与分工</div>
+  <div class="section-desc">多学科协作（MDT）是实现甲状腺结节全程管理的关键。明确各角色的职责边界。</div>
+
+  <div class="person-grid">
+    <div class="person-card">
+      <div class="person-icon">👨‍⚕️</div>
+      <div class="person-name">超声科医师</div>
+      <div class="person-role">标准化甲状腺超声检查、TI-RADS分级、颈部淋巴结评估、对比既往影像、出具超声报告</div>
+    </div>
+    <div class="person-card">
+      <div class="person-icon">🩺</div>
+      <div class="person-name">内分泌科医师</div>
+      <div class="person-role">病情评估与分级、制定随访计划、解读甲功结果、桥本/甲亢/甲减药物治疗、FNA建议</div>
+    </div>
+    <div class="person-card">
+      <div class="person-icon">🏥</div>
+      <div class="person-name">甲状腺外科医师</div>
+      <div class="person-role">FNA穿刺操作、手术指征评估、术后随访管理、恶性结节综合治疗</div>
+    </div>
+    <div class="person-card">
+      <div class="person-icon">📋</div>
+      <div class="person-name">随访管理护士</div>
+      <div class="person-role">患者档案管理、随访提醒（电话/短信/微信）、预约安排、健康教育、数据录入</div>
+    </div>
+    <div class="person-card">
+      <div class="person-icon">🔬</div>
+      <div class="person-name">病理科医师</div>
+      <div class="person-role">FNA细胞学诊断（Bethesda报告系统）、分子标志物检测指导</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">📋 随访管理流程（PDCA循环）</div>
+    <p>
+      <strong>① 计划（Plan）：</strong>初诊评估 → TI-RADS分级 → 制定个体化随访计划 → 录入随访管理系统<br>
+      <strong>② 执行（Do）：</strong>按计划时间通知患者到院复查 → 完成超声及甲功检查 → 分级评估<br>
+      <strong>③ 检查（Check）：</strong>对比既往检查结果 → 判断结节是否稳定 → 评估分级是否需要调整<br>
+      <strong>④ 处理（Act）：</strong>稳定→继续原计划；变化→调整随访周期或建议穿刺/手术；归档数据
+    </p>
+  </div>
+</section>
+
+<!-- ===== 实际数据分析 ===== -->
+<section class="section">
+  <div class="section-tag">DATA INSIGHTS</div>
+  <div class="section-title">本组数据特征与管理启示</div>
+  <div class="section-desc">基于2026年3月—6月门诊224例患者的实际数据分析。</div>
+
+  <table class="sched-table">
+    <tr><th>特征</th><th>数据</th><th>管理启示</th></tr>
+    <tr>
+      <td>TI-RADS 3类占比</td>
+      <td>~43%（96例）</td>
+      <td>最大群体，需建立标准化3个月随访流程，避免失访</td>
+    </tr>
+    <tr>
+      <td>TI-RADS 4a类及以上</td>
+      <td>~6%（14例）</td>
+      <td>优先干预群体，需建立快速通道确保及时FNA或外科会诊</td>
+    </tr>
+    <tr>
+      <td>女性占比</td>
+      <td>~64%（144/224）</td>
+      <td>女性发病率显著高于男性，女性随访依从性管理更关键</td>
+    </tr>
+    <tr>
+      <td>年龄中位/平均</td>
+      <td>平均53岁（21-80+）</td>
+      <td>中老年为主，需考虑多病共存、用药交互因素</td>
+    </tr>
+    <tr>
+      <td>合并桥本/弥漫性病变</td>
+      <td>~4.5%</td>
+      <td>需同步管理甲状腺功能，避免仅关注结节而忽略功能异常</td>
+    </tr>
+    <tr>
+      <td>甲状腺术后复查</td>
+      <td>~1%（2-6例）</td>
+      <td>需制定标准化术后随访模板，包括甲功替代治疗监测</td>
+    </tr>
+    <tr>
+      <td>首次未完成检查</td>
+      <td>~4%（9例）</td>
+      <td>需建立"未完成检查"患者的追踪提醒机制</td>
+    </tr>
+  </table>
+</section>
+
+<div class="footer">
+  <div class="footer-text">
+    本方案基于2026年3月—6月甲状腺结节专科门诊数据制定<br>
+    参考指南：ACR TI-RADS（2023）、ATA甲状腺结节管理指南（2023）、中国甲状腺结节和分化型甲状腺癌诊治指南（第二版）
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>肿瘤防治宣传周 · 甲状腺筛查客人跟进管理方案</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a1628;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.07);
+    --accent: #4fc3f7;
+    --accent2: #81c784;
+    --accent3: #ffb74d;
+    --accent4: #ef5350;
+    --text: #e0e0e0;
+    --text-dim: #9090a0;
+    --text-bright: #fff;
+    --border: rgba(255,255,255,0.08);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 55vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(79,195,247,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 70% 20%, rgba(129,199,132,0.04) 0%, transparent 60%),
+      linear-gradient(180deg, #0a1628 0%, #0f1a2e 40%, #0a1628 100%);
+    z-index: 0;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 850px; }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em;
+    color: var(--accent);
+    border: 1px solid rgba(79,195,247,0.3);
+    padding: 0.3rem 1rem; border-radius: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700; color: var(--text-bright);
+    margin-bottom: 1rem; line-height: 1.3;
+  }
+  .hero-sub {
+    font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+    color: var(--text-dim); max-width: 650px;
+    margin: 0 auto; line-height: 1.8;
+  }
+  .hero-stats {
+    display: flex; gap: 1.2rem;
+    justify-content: center; margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.3rem;
+    text-align: center; min-width: 90px;
+  }
+  .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  .section {
+    max-width: 960px; margin: 0 auto;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .section:first-of-type { border-top: none; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.7rem; font-weight: 500; letter-spacing: 0.15em;
+    color: var(--accent);
+    border: 1px solid rgba(79,195,247,0.2);
+    padding: 0.2rem 0.7rem; border-radius: 3px;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 700; color: var(--text-bright);
+    margin-bottom: 0.8rem;
+  }
+  .section-desc {
+    color: var(--text-dim); font-size: 0.9rem;
+    margin-bottom: 2rem; line-height: 1.8;
+  }
+
+  /* 分层卡片 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border-top: 3px solid transparent;
+    transition: background 0.3s;
+  }
+  .card:hover { background: var(--surface-hover); }
+  .card.c-green { border-top-color: var(--accent2); }
+  .card.c-blue  { border-top-color: var(--accent); }
+  .card.c-orange { border-top-color: var(--accent3); }
+  .card.c-red { border-top-color: var(--accent4); }
+
+  .card-badge { font-size: 0.68rem; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .card-badge.g { color: var(--accent2); }
+  .card-badge.b { color: var(--accent); }
+  .card-badge.o { color: var(--accent3); }
+  .card-badge.r { color: var(--accent4); }
+
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--text-bright); margin-bottom: 0.4rem; }
+  .card-detail { font-size: 0.82rem; color: var(--text-dim); line-height: 1.7; }
+  .card-action {
+    display: inline-block; margin-top: 0.7rem;
+    font-size: 0.78rem; font-weight: 500; color: var(--accent);
+  }
+
+  /* 时间轴 */
+  .timeline { position: relative; margin: 2rem 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 18px; top: 0; bottom: 0;
+    width: 2px; background: rgba(255,255,255,0.08);
+  }
+  .tl-item { position: relative; padding-left: 48px; margin-bottom: 1.5rem; }
+  .tl-dot {
+    position: absolute; left: 11px; top: 4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid;
+  }
+  .tl-dot.d1 { border-color: var(--accent2); background: rgba(129,199,132,0.15); }
+  .tl-dot.d2 { border-color: var(--accent); background: rgba(79,195,247,0.15); }
+  .tl-dot.d3 { border-color: var(--accent3); background: rgba(255,183,77,0.15); }
+  .tl-dot.d4 { border-color: var(--accent4); background: rgba(239,83,80,0.15); }
+
+  .tl-time { font-size: 0.72rem; color: var(--text-dim); }
+  .tl-day { font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+  .tl-title { font-size: 0.95rem; font-weight: 500; color: var(--text-bright); margin: 0.15rem 0; }
+  .tl-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.7; }
+
+  /* 话术卡片 */
+  .script-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .script-label {
+    display: inline-block;
+    font-size: 0.68rem; letter-spacing: 0.1em;
+    padding: 0.15rem 0.6rem; border-radius: 3px;
+    margin-bottom: 0.6rem;
+  }
+  .script-label.call  { color: var(--accent); background: rgba(79,195,247,0.1); }
+  .script-label.sms   { color: var(--accent2); background: rgba(129,199,132,0.1); }
+  .script-label.wx    { color: var(--accent3); background: rgba(255,183,77,0.1); }
+  .script-text {
+    font-size: 0.88rem; color: var(--text-dim);
+    line-height: 1.9; padding: 0.8rem 1rem;
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px; border-left: 2px solid rgba(255,255,255,0.1);
+  }
+
+  /* 人员 */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+  }
+  .role-icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+  .role-name { font-size: 0.9rem; font-weight: 500; color: var(--text-bright); }
+  .role-duty { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem; line-height: 1.6; }
+
+  /* 高亮框 */
+  .highlight {
+    background: linear-gradient(135deg, rgba(79,195,247,0.06) 0%, rgba(79,195,247,0.02) 100%);
+    border: 1px solid rgba(79,195,247,0.12);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem; margin-top: 1.5rem;
+  }
+  .highlight-title { font-weight: 500; color: var(--accent); margin-bottom: 0.5rem; }
+  .highlight p { font-size: 0.86rem; line-height: 1.8; color: var(--text-dim); }
+
+  /* 表格 */
+  .table {
+    width: 100%; border-collapse: collapse; margin: 1.5rem 0;
+  }
+  .table th {
+    text-align: left; padding: 0.7rem 1rem;
+    font-size: 0.72rem; color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.1em; font-weight: 500;
+  }
+  .table td {
+    padding: 0.7rem 1rem;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-dim); vertical-align: top;
+  }
+  .table td:first-child { color: var(--text-bright); font-weight: 500; }
+
+  /* 流程步骤 */
+  .step-row {
+    display: flex; gap: 1.5rem;
+    align-items: flex-start; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .step {
+    flex: 1; min-width: 180px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem; text-align: center;
+  }
+  .step-num {
+    display: inline-block;
+    width: 32px; height: 32px; line-height: 32px;
+    border-radius: 50%; font-size: 0.85rem; font-weight: 700;
+    color: var(--bg); background: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  .step-title { font-size: 0.9rem; font-weight: 500; color: var(--text-bright); }
+  .step-desc { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.3rem; line-height: 1.6; }
+
+  /* 质控指标 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem; text-align: center;
+  }
+  .kpi-value { font-size: 1.6rem; font-weight: 700; color: var(--accent2); }
+  .kpi-label { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  .footer {
+    text-align: center; padding: 3rem 2rem 4rem;
+    border-top: 1px solid var(--border);
+  }
+  .footer-text { font-size: 0.72rem; color: var(--text-dim); }
+
+  @media (max-width: 600px) {
+    .hero-stats { gap: 0.6rem; }
+    .card-grid, .role-grid { grid-template-columns: 1fr; }
+    .step-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">CANCER PREVENTION AWARENESS WEEK</div>
+    <div class="hero-title">甲状腺筛查客人<br>跟进管理方案</div>
+    <div class="hero-sub">
+      本方案适用于肿瘤防治宣传周活动中接受甲状腺超声筛查的参与者，建立从"初筛发现"到"临床确诊/排除"的闭环跟进体系，确保无一遗漏、件件落实。
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">活动日</div><div class="stat-label">筛查窗口</div></div>
+      <div class="stat-item"><div class="stat-num">D+1</div><div class="stat-label">首次触达</div></div>
+      <div class="stat-item"><div class="stat-num">D+3</div><div class="stat-label">报告解读</div></div>
+      <div class="stat-item"><div class="stat-num">D+7</div><div class="stat-label">闭环确认</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 客人分层 ===== -->
+<section class="section">
+  <div class="section-tag">GUEST STRATIFICATION</div>
+  <div class="section-title">筛查结果分层与跟进策略</div>
+  <div class="section-desc">
+    根据活动现场甲状腺超声筛查的即时结果（TI-RADS分级），将客人分为四个跟进等级，匹配差异化跟进方案。
+  </div>
+
+  <div class="card-grid">
+    <div class="card c-green">
+      <div class="card-badge g">A 级 · 正常/良性</div>
+      <div class="card-title">TI-RADS 1-2 类</div>
+      <div class="card-detail">
+        未见明显异常，或确认良性结节（如胶质囊肿）。<br>
+        <strong>跟进目标：</strong>告知结果、健康宣教、年度体检提醒。
+      </div>
+      <div class="card-action">跟进方式：短信/微信通知 + 健康科普推送</div>
+    </div>
+
+    <div class="card c-blue">
+      <div class="card-badge b">B 级 · 需短期随访</div>
+      <div class="card-title">TI-RADS 3 类</div>
+      <div class="card-detail">
+        发现实性/囊实性结节，恶性风险2-5%。<br>
+        <strong>跟进目标：</strong>督促到院做完整甲功检查，建立随访档案。
+      </div>
+      <div class="card-action">跟进方式：电话通知 + 预约绿色通道 + 3个月提醒</div>
+    </div>
+
+    <div class="card c-orange">
+      <div class="card-badge o">C 级 · 优先干预</div>
+      <div class="card-title">TI-RADS 4a 类</div>
+      <div class="card-detail">
+        低度可疑恶性，恶性风险5-10%。<br>
+        <strong>跟进目标：</strong>48小时内电话触达，安排专科门诊，评估FNA指征。
+      </div>
+      <div class="card-action">跟进方式：专人电话 + 优先挂号 + 跟踪到确诊/排除</div>
+    </div>
+
+    <div class="card c-red">
+      <div class="card-badge r">D 级 · 紧急转诊</div>
+      <div class="card-title">TI-RADS 4b-5 类</div>
+      <div class="card-detail">
+        高度可疑恶性，恶性风险 &gt;10%。<br>
+        <strong>跟进目标：</strong>24小时内电话触达，绿色通道直通甲状腺外科/内分泌科。
+      </div>
+      <div class="card-action">跟进方式：即时电话 + 绿色通道 + 专人全程陪诊</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-title">📋 活动现场即时操作清单</div>
+    <p>
+      <strong>① 登记环节：</strong>完整采集姓名、年龄、性别、手机号、身份证号（脱敏）、既往甲状腺病史<br>
+      <strong>② 筛查环节：</strong>超声医师即时出具简易报告，标注TI-RADS分级、结节位置及大小、关键超声特征<br>
+      <strong>③ 现场反馈：</strong>对C/D级客人当场口头告知需进一步检查（注意沟通方式，避免引起恐慌）<br>
+      <strong>④ 数据入库：</strong>当日活动结束后2小时内完成全部数据录入，生成分层名单
+    </p>
+  </div>
+</section>
+
+<!-- ===== 跟进时间轴 ===== -->
+<section class="section">
+  <div class="section-tag">FOLLOW-UP TIMELINE</div>
+  <div class="section-title">分时段跟进动作</div>
+  <div class="section-desc">以活动日为 D-Day，按时间节点分阶段执行跟进动作。每阶段有明确的责任人和交付物。</div>
+
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-dot d1"></div>
+      <div class="tl-time">活动当日</div>
+      <div class="tl-day">D-Day</div>
+      <div class="tl-title">数据整理与分层</div>
+      <div class="tl-desc">
+        活动结束后2小时内完成：① 全部筛查数据录入电子表格 ② 按TI-RADS分级自动分层
+        ③ 标记C/D级客人（需优先跟进） ④ 生成次日电话名单（按优先级排序）
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d4"></div>
+      <div class="tl-time">24小时内</div>
+      <div class="tl-day">D+1</div>
+      <div class="tl-title">D级客人电话触达（紧急）</div>
+      <div class="tl-desc">
+        <strong>责任人：</strong>随访护士 + 内分泌科值班医师<br>
+        <strong>动作：</strong>致电告知筛查结果，安排24-48小时内到院就诊，启用绿色通道
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d3"></div>
+      <div class="tl-time">48小时内</div>
+      <div class="tl-day">D+2</div>
+      <div class="tl-title">C级客人电话触达</div>
+      <div class="tl-desc">
+        <strong>责任人：</strong>随访护士<br>
+        <strong>动作：</strong>致电告知筛查结果及建议，安排1周内专科门诊，提供预约通道
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d2"></div>
+      <div class="tl-time">3天内</div>
+      <div class="tl-day">D+3</div>
+      <div class="tl-title">B/A级客人批量通知</div>
+      <div class="tl-desc">
+        <strong>B级（TI-RADS 3类）：</strong>电话或微信通知，告知3-6个月随访建议<br>
+        <strong>A级（TI-RADS 1-2类）：</strong>短信/微信公众号推送，告知结果正常，附甲状腺保健知识
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d2"></div>
+      <div class="tl-time">7天内</div>
+      <div class="tl-day">D+7</div>
+      <div class="tl-title">闭环确认 & 第一轮汇总</div>
+      <div class="tl-desc">
+        ① 确认C/D级客人全部已到院就诊 ② 记录到院后的进一步检查结果
+        ③ 对未接通/未到院的客人启动第二轮联系 ④ 输出第一轮跟进汇总报告
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d1"></div>
+      <div class="tl-time">14天后</div>
+      <div class="tl-day">D+14</div>
+      <div class="tl-title">第二轮跟进 & 失访排查</div>
+      <div class="tl-desc">
+        ① 对D+7仍未触达的C/D级客人启用备用联系方式 ② 对未到院的B级客人再次提醒
+        ③ 汇总所有客人最终去向（已就诊/已预约/拒访/失联）
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot d1"></div>
+      <div class="tl-time">30天后</div>
+      <div class="tl-day">D+30</div>
+      <div class="tl-title">终期汇总与效果评估</div>
+      <div class="tl-desc">
+        ① 统计全流程数据：触达率、到院率、确诊率、失访率 ② 撰写活动总结报告
+        ③ 建立长期随访档案（B/C级客人纳入常规随访队列） ④ 活动复盘与改进建议
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== 沟通话术 ===== -->
+<section class="section">
+  <div class="section-tag">COMMUNICATION SCRIPTS</div>
+  <div class="section-title">标准化沟通话术</div>
+  <div class="section-desc">
+    统一沟通口径，避免引起不必要恐慌，同时确保客人充分理解筛查结果的意义和后续步骤。
+  </div>
+
+  <div class="script-card">
+    <div class="script-label call">D 级电话话术（TI-RADS 4b-5类 · 24小时内）</div>
+    <div class="script-text">
+      "您好，请问是<strong>【客人姓名】</strong>老师吗？我是<strong>【医院名称】</strong>甲状腺筛查随访中心的<strong>【护士姓名】</strong>。<br><br>
+      您在<strong>【活动日期】</strong>肿瘤防治宣传周活动中做了一个甲状腺超声筛查，超声报告已经出来了。我们发现您的甲状腺有一个需要进一步检查明确性质的结节，这种情况在筛查中并不少见，早发现、早诊断是甲状腺结节管理的黄金原则。<br><br>
+      我们建议您在<strong>24-48小时内</strong>来我院甲状腺专科做进一步检查，我们已经为您开通了绿色通道，不需要排队。您看<strong>【明天上午/后天】</strong>方便吗？我帮您预约具体时间。<br><br>
+      请您不要过度担心，甲状腺结节绝大多数是良性的，即使需要进一步处理，早期干预的效果也非常好。方便记一下我的电话吗？有任何问题随时联系我，我全程协助您。"
+    </div>
+  </div>
+
+  <div class="script-card">
+    <div class="script-label call">C 级电话话术（TI-RADS 4a类 · 48小时内）</div>
+    <div class="script-text">
+      "您好，请问是<strong>【客人姓名】</strong>老师吗？我是<strong>【医院名称】</strong>甲状腺筛查随访中心的<strong>【护士姓名】</strong>。<br><br>
+      您在上周的肿瘤防治宣传周活动中做了甲状腺超声筛查，报告显示您的甲状腺有一个小结节，我们建议您来院做一次更详细的甲状腺评估，包括甲状腺功能血液检查，以便全面了解您的情况。<br><br>
+      这个结节目前<strong>大概率是良性的</strong>，但按医学常规需要短期随访确认。我帮您预约了<strong>【下周某日】</strong>的甲状腺专科门诊，您看这个时间方便吗？"
+    </div>
+  </div>
+
+  <div class="script-card">
+    <div class="script-label wx">B 级微信/短信模板（TI-RADS 3类 · 3天内）</div>
+    <div class="script-text">
+      "<strong>【医院名称】甲状腺筛查结果通知</strong><br><br>
+      <strong>【客人姓名】</strong>老师，您好！感谢您参加肿瘤防治宣传周甲状腺筛查活动。您的超声筛查已完成，报告显示甲状腺有小结节，属于常见的良性表现，恶性风险极低（&lt;5%）。<br><br>
+      <strong>建议：</strong>3-6个月后到我院复查一次甲状腺超声，观察结节变化。<br>
+      如有颈部不适、吞咽异物感等症状，可提前就诊。<br><br>
+      如需预约或咨询，请回复此消息或拨打<strong>【联系电话】</strong>。<br>
+      ——【医院名称】甲状腺筛查随访中心"
+    </div>
+  </div>
+
+  <div class="script-card">
+    <div class="script-label sms">A 级短信模板（TI-RADS 1-2类 · 3天内）</div>
+    <div class="script-text">
+      "<strong>【医院名称】甲状腺筛查结果通知</strong><br><br>
+      <strong>【客人姓名】</strong>老师，您于<strong>【活动日期】</strong>参加的甲状腺超声筛查结果<strong>未见明显异常</strong>。建议每年常规体检时复查甲状腺超声即可。<br><br>
+      附甲状腺日常保健建议：① 保持情绪稳定，避免长期焦虑 ② 均衡饮食，适量摄入含碘食物 ③ 每年体检勿忘颈部超声检查。<br><br>
+      祝您身体健康！——<strong>【医院名称】</strong>甲状腺筛查随访中心"
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-title">⚠ 沟通注意事项</div>
+    <p>
+      ① 避免使用"癌症""肿瘤""恶性"等词汇，统一用"结节""需要进一步检查""需要明确性质"<br>
+      ② C/D级客人沟通前确认已知晓是否有家属陪同，如客人要求可约家属一起到院<br>
+      ③ 每次沟通后记录：通话状态（接通/未接/挂断）、客人反应（配合/犹豫/拒绝）、后续约定（已预约时间/待回复/拒访）<br>
+      ④ 对明确表示不想继续检查的客人，做好记录并发送一条确认短信，保留沟通痕迹<br>
+      ⑤ 对情绪明显焦虑的客人，提供甲状腺科普文章链接或小册子
+    </p>
+  </div>
+</section>
+
+<!-- ===== 人员分工 ===== -->
+<section class="section">
+  <div class="section-tag">ROLE ASSIGNMENT</div>
+  <div class="section-title">跟进团队与分工</div>
+  <div class="section-desc">明确每个角色的职责边界和协作关系，确保跟进流程无缝衔接。</div>
+
+  <div class="role-grid">
+    <div class="role-card">
+      <div class="role-icon">🏥</div>
+      <div class="role-name">项目总协调人</div>
+      <div class="role-duty">
+        活动前统筹、活动中指挥、活动后跟进进度监督；跨部门协调（超声科/内分泌科/外科/护理部）；D+7、D+30汇总报告审核。
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-icon">📋</div>
+      <div class="role-name">随访管理护士（2人）</div>
+      <div class="role-duty">
+        执行D+1至D+14全部电话/短信/微信跟进；记录每次沟通结果；预约专科门诊；D级客人一对一全程陪诊协调。
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-icon">🩺</div>
+      <div class="role-name">内分泌科值班医师</div>
+      <div class="role-duty">
+        协助D级客人电话沟通中的医学解释；制定到院后检查方案（甲功全套+增强超声）；出具最终诊断意见与随访建议。
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-icon">🔬</div>
+      <div class="role-name">超声科医师</div>
+      <div class="role-duty">
+        活动现场超声筛查；出具标准化TI-RADS报告；到院复查时对比活动当日图像；必要时在超声引导下FNA定位。
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-icon">💻</div>
+      <div class="role-name">数据管理员</div>
+      <div class="role-duty">
+        活动现场数据录入与校验；每日更新跟进状态表；D+7、D+14、D+30输出汇总数据报表；维护长期随访数据库。
+      </div>
+    </div>
+    <div class="role-card">
+      <div class="role-icon">📞</div>
+      <div class="role-name">客服/前台</div>
+      <div class="role-duty">
+        配合随访护士完成预约登记；为绿色通道客人优先安排号源；到院客人的接待引导。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 数据追踪 ===== -->
+<section class="section">
+  <div class="section-tag">DATA TRACKING</div>
+  <div class="section-title">数据追踪与质控指标</div>
+  <div class="section-desc">
+    建立每日更新的跟进台账，以质控指标驱动跟进完成率，目标"零遗漏"。
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">≥ 95%</div>
+      <div class="kpi-label">D+3 整体触达率<br>（A/B/C/D级合计）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">100%</div>
+      <div class="kpi-label">C/D 级 D+1 触达率<br>（D级24h / C级48h）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">≥ 90%</div>
+      <div class="kpi-label">C/D 级 D+7 到院率<br>（已到院 / 应到院）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">≤ 5%</div>
+      <div class="kpi-label">整体失访率<br>（D+14 仍无法触达）</div>
+    </div>
+  </div>
+
+  <table class="table">
+    <tr><th style="width:8%">字段</th><th style="width:20%">字段名称</th><th style="width:32%">填写说明</th><th style="width:15%">填写时机</th><th style="width:10%">必填</th><th style="width:15%">负责人</th></tr>
+    <tr>
+      <td>01</td><td>客人编号</td><td>活动日期+P+序号，如 20260415P001</td><td>活动现场</td><td>✓</td><td>数据管理员</td>
+    </tr>
+    <tr>
+      <td>02</td><td>姓名/性别/年龄</td><td>身份信息，手机号必须准确</td><td>活动现场</td><td>✓</td><td>登记处</td>
+    </tr>
+    <tr>
+      <td>03</td><td>TI-RADS分级</td><td>1/2/3/4a/4b/4c/5</td><td>筛查当时</td><td>✓</td><td>超声科医师</td>
+    </tr>
+    <tr>
+      <td>04</td><td>分层等级</td><td>A/B/C/D，系统根据TI-RADS自动确定</td><td>D-Day</td><td>✓</td><td>自动</td>
+    </tr>
+    <tr>
+      <td>05</td><td>首次联系状态</td><td>已接通 / 未接 / 号码错误 / 挂断 / 关机</td><td>D+1~D+3</td><td>✓</td><td>随访护士</td>
+    </tr>
+    <tr>
+      <td>06</td><td>客人反应</td><td>已预约（日期） / 考虑中 / 已在其他院就诊 / 拒绝 / 其他（备注）</td><td>首次通话后</td><td>✓</td><td>随访护士</td>
+    </tr>
+    <tr>
+      <td>07</td><td>预约时间</td><td>YYYY-MM-DD HH:MM</td><td>预约后</td><td>C/D级必填</td><td>客服/前台</td>
+    </tr>
+    <tr>
+      <td>08</td><td>是否到院</td><td>是 / 否</td><td>D+7/D+14</td><td>✓</td><td>随访护士</td>
+    </tr>
+    <tr>
+      <td>09</td><td>到院后确诊结果</td><td>良性 / 恶性 / 待定（待FNA/手术病理）</td><td>到院就诊后</td><td>C/D级必填</td><td>内分泌科医师</td>
+    </tr>
+    <tr>
+      <td>10</td><td>最终处置</td><td>定期随访 / FNA / 手术 / 药物治疗 / 转诊其他院</td><td>确诊后</td><td>C/D级必填</td><td>内分泌科医师</td>
+    </tr>
+    <tr>
+      <td>11</td><td>是否纳入长期随访</td><td>是 / 否。B/C级及确诊患者纳入</td><td>D+30</td><td>✓</td><td>数据管理员</td>
+    </tr>
+    <tr>
+      <td>12</td><td>备注</td><td>特殊情况记录（如客人要求隐私保护、指定医师等）</td><td>随时</td><td></td><td>随访护士</td>
+    </tr>
+  </table>
+
+  <div class="highlight">
+    <div class="highlight-title">📊 每日跟进报表（随访护士 18:00 前提交）</div>
+    <p>
+      <strong>需包含：</strong><br>
+      ① 今日电话/短信/微信跟进数量（按A/B/C/D分级统计）<br>
+      ② 今日新增已预约客人名单及预约日期<br>
+      ③ 今日新增已到院客人名单及初步结果<br>
+      ④ 未接通/拒访客人名单及原因<br>
+      ⑤ 累计完成率 vs 质控目标达成情况<br>
+      ⑥ 次日跟进计划（优先排序联系人名单）
+    </p>
+  </div>
+</section>
+
+<!-- ===== 全流程概览 ===== -->
+<section class="section">
+  <div class="section-tag">PROCESS OVERVIEW</div>
+  <div class="section-title">全流程概览图</div>
+  <div class="section-desc">从活动现场到长期随访的端到端流程图。</div>
+
+  <div class="step-row">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">现场筛查</div>
+      <div class="step-desc">
+        登记信息<br>超声检查<br>TI-RADS分级<br>数据录入
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">数据分层</div>
+      <div class="step-desc">
+        A/B/C/D分级<br>优先级排序<br>生成跟进名单<br>分配责任人
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">分级触达</div>
+      <div class="step-desc">
+        D:24h电话<br>C:48h电话<br>B:3天通知<br>A:短信/微信
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-title">到院就诊</div>
+      <div class="step-desc">
+        绿色通道<br>甲功+增强超声<br>专科门诊<br>FNA（按需）
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-title">闭环确认</div>
+      <div class="step-desc">
+        确诊/排除<br>数据归档<br>纳入长期随访<br>活动总结报告
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <div class="highlight-title">📌 关键成功要素</div>
+    <p>
+      <strong>① 信息采集完整：</strong>活动现场手机号录入准确率直接影响跟进成功率，建议扫码自助填报 + 现场审核双保险。<br>
+      <strong>② 24小时内启动：</strong>D级客人的跟进窗口极其重要，延迟一天可能造成客人已去其他医院或焦虑加剧。<br>
+      <strong>③ 沟通温度：</strong>不是"通知你来复查"，而是"我们陪您一起把这件事弄清楚"。全程一对一人文关怀。<br>
+      <strong>④ 数据驱动：</strong>每日质控数据公开（团队内部群），形成正向竞争压力——谁跟进最快、谁完成率最高。<br>
+      <strong>⑤ 转化路径：</strong>筛查活动→到院就诊→建立信任→长期患者管理，是一次成功的获客与品牌建设闭环。
+    </p>
+  </div>
+</section>
+
+<div class="footer">
+  <div class="footer-text">
+    肿瘤防治宣传周 · 甲状腺筛查客人跟进管理方案 v1.0<br>
+    适用场景：全国肿瘤防治宣传周（每年4月15日—21日）及各类甲状腺健康筛查公益活动<br>
+    参考依据：ACR TI-RADS（2023）、中国甲状腺结节和分化型甲状腺癌诊治指南（第二版）、健康中国行动——癌症防治实施方案
+  </div>
+</div>
+
+</body>
+</html>

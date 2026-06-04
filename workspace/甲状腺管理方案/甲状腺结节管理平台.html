@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>甲状腺结节管理平台</title>
+<style>
+/* ===== 全局 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #2B5A8C;
+  --primary-light: #3A7ABF;
+  --primary-dark: #1A3F6A;
+  --accent: #E87A5D;
+  --bg: #F0F2F5;
+  --card: #FFFFFF;
+  --text: #1A1A2E;
+  --text-secondary: #6B7280;
+  --border: #D1D5DB;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+html { font-size: 15px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ===== 头部导航 ===== */
+.app-header {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff; padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.app-header h1 { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.app-header h1::before { content: "🏥"; font-size: 1.5rem; }
+.header-actions { display: flex; gap: 8px; }
+.header-actions button {
+  background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 14px; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+}
+.header-actions button:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== 主体 ===== */
+.app-main { max-width: 1280px; margin: 0 auto; padding: 20px 16px; }
+
+/* ===== 统计条 ===== */
+.stats-bar {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.stat-card .num { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+.stat-card .label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+.stat-card.warning .num { color: var(--warning); }
+.stat-card.danger .num { color: var(--danger); }
+
+/* ===== 工具栏 ===== */
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-bottom: 16px; background: var(--card); padding: 12px 16px;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.toolbar .search-box {
+  flex: 1; min-width: 200px; position: relative;
+}
+.toolbar .search-box input {
+  width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 0.9rem; outline: none; transition: border 0.2s;
+}
+.toolbar .search-box input:focus { border-color: var(--primary); }
+.toolbar .search-box::before {
+  content: "🔍"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.9rem; opacity: 0.6;
+}
+.toolbar button {
+  padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer;
+  font-size: 0.9rem; font-weight: 500; transition: all 0.2s; white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--bg); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-success { background: var(--success); color: #fff; }
+
+/* ===== 患者列表 ===== */
+.patient-list { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.list-header {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 80px;
+  background: var(--primary); color: #fff; padding: 10px 16px; font-size: 0.85rem; font-weight: 600;
+}
+.list-item {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 80px;
+  padding: 12px 16px; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem;
+  align-items: center; cursor: pointer; transition: background 0.15s;
+}
+.list-item:hover { background: #F7F9FC; }
+.list-item:last-child { border-bottom: none; }
+.list-item .name { font-weight: 600; color: var(--primary); }
+.list-item .followup { font-size: 0.8rem; color: var(--text-secondary); }
+.list-item .followup.overdue { color: var(--danger); font-weight: 600; }
+.list-item .followup.today { color: var(--warning); font-weight: 600; }
+.list-item .actions { display: flex; gap: 4px; }
+.list-item .actions button {
+  padding: 2px 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.78rem;
+}
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-secondary);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+.empty-state p { font-size: 1rem; }
+
+/* ===== 表单模态框 ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; justify-content: center; align-items: flex-start;
+  overflow-y: auto; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal-container {
+  background: var(--card); border-radius: 12px; width: 100%; max-width: 780px;
+  margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: modalIn 0.2s ease;
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--card); z-index: 10;
+}
+.modal-header h2 { font-size: 1.15rem; font-weight: 600; }
+.modal-close {
+  background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary);
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: background 0.2s;
+}
+.modal-close:hover { background: var(--bg); }
+.modal-body { padding: 20px 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 14px 24px; border-top: 1px solid var(--border);
+  position: sticky; bottom: 0; background: var(--card);
+}
+
+/* ===== 表单 ===== */
+.form-section { margin-bottom: 20px; }
+.form-section-title {
+  font-size: 0.95rem; font-weight: 600; color: var(--primary);
+  padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid var(--primary);
+  display: flex; align-items: center; gap: 8px;
+}
+.form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;
+}
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.form-row.cols-1 { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; }
+.form-group label {
+  font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500;
+}
+.form-group label .required { color: var(--danger); margin-left: 2px; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.9rem; outline: none; transition: border 0.2s; font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--primary); box-shadow: 0 0 0 2px rgba(43,90,140,0.15);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.form-group .hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== 确认对话框 ===== */
+.confirm-dialog { text-align: center; padding: 24px; }
+.confirm-dialog .icon { font-size: 3rem; margin-bottom: 12px; }
+.confirm-dialog p { font-size: 1rem; margin-bottom: 20px; color: var(--text-secondary); }
+.confirm-dialog .actions { display: flex; justify-content: center; gap: 12px; }
+
+/* ===== Toast ===== */
+.toast-container { position: fixed; top: 80px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 12px 20px; border-radius: var(--radius); color: #fff; font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: slideIn 0.3s ease; max-width: 360px;
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--primary); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ===== 详情视图 ===== */
+.detail-view {
+  display: none; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden;
+}
+.detail-view.active { display: block; }
+.detail-header {
+  background: var(--primary); color: #fff; padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.detail-header h2 { font-size: 1.1rem; font-weight: 600; }
+.detail-header .back-btn {
+  background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 14px;
+  border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+}
+.detail-body { padding: 20px; }
+.detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.detail-field { padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.detail-field .label { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 2px; }
+.detail-field .value { font-size: 0.95rem; color: var(--text); }
+.detail-field.full-width { grid-column: 1 / -1; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .list-header, .list-item { grid-template-columns: 1fr 1fr 80px; }
+  .list-header span:nth-child(3), .list-header span:nth-child(4),
+  .list-item div:nth-child(3), .list-item div:nth-child(4) { display: none; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row.cols-3, .form-row.cols-4 { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .app-header { padding: 0 12px; }
+  .header-actions button span { display: none; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .toolbar { flex-direction: column; }
+  .toolbar .search-box { width: 100%; }
+  .form-row.cols-3, .form-row.cols-4 { grid-template-columns: 1fr; }
+  .list-header, .list-item { grid-template-columns: 1fr 50px; }
+  .list-header span:nth-child(2), .list-header span:nth-child(3),
+  .list-header span:nth-child(4), .list-header span:nth-child(5),
+  .list-item div:nth-child(2), .list-item div:nth-child(3),
+  .list-item div:nth-child(4), .list-item div:nth-child(5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 头部 ===== -->
+<header class="app-header">
+  <h1>甲状腺结节管理平台</h1>
+  <div class="header-actions">
+    <button onclick="exportCSV()">📥 <span>导出CSV</span></button>
+    <button onclick="document.getElementById('importFile').click()">📤 <span>导入</span></button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<!-- ===== 主体 ===== -->
+<main class="app-main" id="appMain">
+
+  <!-- 统计 -->
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- 详情视图 -->
+  <div class="detail-view" id="detailView">
+    <div class="detail-header">
+      <h2 id="detailTitle">患者档案</h2>
+      <div>
+        <button class="back-btn" onclick="closeDetail()">← 返回列表</button>
+        <button class="back-btn" style="margin-left:8px" onclick="editCurrentPatient()">✏️ 编辑</button>
+      </div>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="toolbar" id="toolbarSection">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索姓名、身份证、手机号..." oninput="renderList()">
+    </div>
+    <button class="btn-primary" onclick="openAdd()">＋ 新增患者</button>
+    <button class="btn-outline" onclick="renderList()">🔄 刷新</button>
+  </div>
+
+  <!-- 列表 -->
+  <div class="patient-list" id="patientList"></div>
+</main>
+
+<!-- ===== 表单模态框 ===== -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2 id="formTitle">新增患者档案</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="patientForm" onsubmit="return false;">
+
+        <!-- 基本信息 -->
+        <div class="form-section">
+          <div class="form-section-title">📋 基本信息</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>姓名 <span class="required">*</span></label>
+              <input type="text" id="f_name" required>
+            </div>
+            <div class="form-group">
+              <label>性别 <span class="required">*</span></label>
+              <select id="f_gender"><option value="男">男</option><option value="女">女</option></select>
+            </div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group">
+              <label>年龄 <span class="required">*</span></label>
+              <input type="number" id="f_age" min="0" max="150" required>
+            </div>
+            <div class="form-group">
+              <label>身份证号</label>
+              <input type="text" id="f_idcard" maxlength="18" onblur="parseIDCard()" placeholder="18位身份证号，自动识别年龄">
+              <span class="hint">输入18位身份证号将自动计算年龄、性别</span>
+            </div>
+            <div class="form-group">
+              <label>出生日期</label>
+              <input type="date" id="f_birthday" readonly style="background:#f5f5f5;color:#999;">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>手机号 <span class="required">*</span></label>
+              <input type="tel" id="f_phone" required pattern="[0-9]{11}" placeholder="11位手机号">
+            </div>
+            <div class="form-group">
+              <label>建档日期</label>
+              <input type="date" id="f_createDate">
+            </div>
+          </div>
+        </div>
+
+        <!-- 临床信息 -->
+        <div class="form-section">
+          <div class="form-section-title">🩺 临床信息</div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>主诉</label>
+              <textarea id="f_chiefComplaint" rows="2" placeholder="患者主要症状及持续时间"></textarea>
+            </div>
+          </div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>现病史</label>
+              <textarea id="f_presentIllness" rows="3" placeholder="发病情况、诊治经过、用药情况等"></textarea>
+            </div>
+          </div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>主要既往史</label>
+              <textarea id="f_pastHistory" rows="2" placeholder="高血压、糖尿病、手术史、放疗史、家族史等"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 检查与诊断 -->
+        <div class="form-section">
+          <div class="form-section-title">🔬 检查与诊断</div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>体检颈部情况</label>
+              <textarea id="f_neckExam" rows="2" placeholder="颈部触诊：甲状腺肿大、结节触感、颈部淋巴结等"></textarea>
+            </div>
+          </div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>B超检查描述</label>
+              <textarea id="f_ultrasoundDesc" rows="4" placeholder="甲状腺大小、回声、结节位置/大小/形态/边界/内部回声/钙化/血流、颈部淋巴结等"></textarea>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>B超诊断</label>
+              <textarea id="f_ultrasoundDiag" rows="2" placeholder="B超提示诊断意见、TI-RADS分级"></textarea>
+            </div>
+            <div class="form-group">
+              <label>临床诊断</label>
+              <textarea id="f_clinicalDiag" rows="2" placeholder="结合临床的综合诊断意见"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 处理与随访 -->
+        <div class="form-section">
+          <div class="form-section-title">📅 处理与随访</div>
+          <div class="form-row cols-1">
+            <div class="form-group">
+              <label>诊治建议</label>
+              <textarea id="f_treatmentPlan" rows="2" placeholder="定期复查/穿刺活检/手术/药物等"></textarea>
+            </div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="form-group">
+              <label>随访时间</label>
+              <input type="date" id="f_followupDate">
+            </div>
+            <div class="form-group">
+              <label>主管医助</label>
+              <input type="text" id="f_assistant" placeholder="医助姓名">
+            </div>
+            <div class="form-group">
+              <label>主管医生</label>
+              <input type="text" id="f_doctor" placeholder="医生姓名">
+            </div>
+          </div>
+        </div>
+
+        <input type="hidden" id="f_editId" value="">
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="savePatient()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast 容器 ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ================================================================
+// 数据层
+// ================================================================
+const STORAGE_KEY = 'thyroid_nodule_patients';
+
+function getPatients() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch { return []; }
+}
+
+function savePatients(patients) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+}
+
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b) - new Date(a)) / (1000*60*60*24));
+}
+
+function followupStatus(followupDate) {
+  if (!followupDate) return 'none';
+  const today = todayStr();
+  const diff = daysBetween(today, followupDate);
+  if (diff < 0) return 'overdue';
+  if (diff === 0) return 'today';
+  if (diff <= 7) return 'soon';
+  return 'normal';
+}
+
+// 身份证解析
+function parseIDCardFromForm() {
+  const idcard = document.getElementById('f_idcard').value.trim();
+  if (idcard.length !== 18) return;
+  const birthStr = idcard.slice(6,14);
+  const year = parseInt(birthStr.slice(0,4), 10);
+  const month = birthStr.slice(4,6);
+  const day = birthStr.slice(6,8);
+  document.getElementById('f_birthday').value = year + '-' + month + '-' + day;
+  const age = new Date().getFullYear() - year;
+  document.getElementById('f_age').value = age >= 0 ? age : '';
+  const genderCode = parseInt(idcard.slice(16,17), 10);
+  document.getElementById('f_gender').value = (genderCode % 2 === 1) ? '男' : '女';
+}
+
+// 从 form 收集数据
+function collectFormData() {
+  return {
+    name: document.getElementById('f_name').value.trim(),
+    gender: document.getElementById('f_gender').value,
+    age: parseInt(document.getElementById('f_age').value, 10) || 0,
+    idcard: document.getElementById('f_idcard').value.trim(),
+    birthday: document.getElementById('f_birthday').value,
+    phone: document.getElementById('f_phone').value.trim(),
+    chiefComplaint: document.getElementById('f_chiefComplaint').value.trim(),
+    presentIllness: document.getElementById('f_presentIllness').value.trim(),
+    pastHistory: document.getElementById('f_pastHistory').value.trim(),
+    neckExam: document.getElementById('f_neckExam').value.trim(),
+    ultrasoundDesc: document.getElementById('f_ultrasoundDesc').value.trim(),
+    ultrasoundDiag: document.getElementById('f_ultrasoundDiag').value.trim(),
+    clinicalDiag: document.getElementById('f_clinicalDiag').value.trim(),
+    treatmentPlan: document.getElementById('f_treatmentPlan').value.trim(),
+    followupDate: document.getElementById('f_followupDate').value,
+    assistant: document.getElementById('f_assistant').value.trim(),
+    doctor: document.getElementById('f_doctor').value.trim(),
+    createDate: document.getElementById('f_createDate').value || todayStr(),
+  };
+}
+
+function fillFormData(data) {
+  document.getElementById('f_name').value = data.name || '';
+  document.getElementById('f_gender').value = data.gender || '男';
+  document.getElementById('f_age').value = data.age || '';
+  document.getElementById('f_idcard').value = data.idcard || '';
+  document.getElementById('f_birthday').value = data.birthday || '';
+  document.getElementById('f_phone').value = data.phone || '';
+  document.getElementById('f_chiefComplaint').value = data.chiefComplaint || '';
+  document.getElementById('f_presentIllness').value = data.presentIllness || '';
+  document.getElementById('f_pastHistory').value = data.pastHistory || '';
+  document.getElementById('f_neckExam').value = data.neckExam || '';
+  document.getElementById('f_ultrasoundDesc').value = data.ultrasoundDesc || '';
+  document.getElementById('f_ultrasoundDiag').value = data.ultrasoundDiag || '';
+  document.getElementById('f_clinicalDiag').value = data.clinicalDiag || '';
+  document.getElementById('f_treatmentPlan').value = data.treatmentPlan || '';
+  document.getElementById('f_followupDate').value = data.followupDate || '';
+  document.getElementById('f_assistant').value = data.assistant || '';
+  document.getElementById('f_doctor').value = data.doctor || '';
+  document.getElementById('f_createDate').value = data.createDate || todayStr();
+  document.getElementById('f_editId').value = data.id || '';
+}
+
+function resetForm() {
+  document.getElementById('patientForm').reset();
+  document.getElementById('f_birthday').value = '';
+  document.getElementById('f_createDate').value = todayStr();
+  document.getElementById('f_editId').value = '';
+  document.getElementById('f_gender').value = '男';
+}
+
+// ================================================================
+// Toast
+// ================================================================
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+// ================================================================
+// 模态框
+// ================================================================
+function openModal() {
+  document.getElementById('formModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('formModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ================================================================
+// 新增 / 编辑
+// ================================================================
+function openAdd() {
+  resetForm();
+  document.getElementById('formTitle').textContent = '新增患者档案';
+  openModal();
+}
+
+function openEdit(id) {
+  const patients = getPatients();
+  const p = patients.find(x => x.id === id);
+  if (!p) { showToast('未找到该患者', 'error'); return; }
+  fillFormData(p);
+  document.getElementById('formTitle').textContent = '编辑患者档案';
+  openModal();
+}
+
+function editCurrentPatient() {
+  const id = document.getElementById('detailView').dataset.patientId;
+  if (id) openEdit(id);
+}
+
+function savePatient() {
+  const name = document.getElementById('f_name').value.trim();
+  const age = document.getElementById('f_age').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
+  if (!name) { showToast('请填写患者姓名', 'error'); return; }
+  if (!age) { showToast('请填写年龄', 'error'); return; }
+  if (!phone) { showToast('请填写手机号', 'error'); return; }
+
+  const data = collectFormData();
+  const editId = document.getElementById('f_editId').value;
+  let patients = getPatients();
+
+  if (editId) {
+    const idx = patients.findIndex(x => x.id === editId);
+    if (idx !== -1) {
+      data.id = editId;
+      data.updateDate = todayStr();
+      data.createDate = patients[idx].createDate;
+      patients[idx] = data;
+      showToast('患者档案已更新');
+    }
+  } else {
+    data.id = generateId();
+    data.createDate = data.createDate || todayStr();
+    data.updateDate = data.createDate;
+    patients.unshift(data);
+    showToast('患者档案已创建');
+  }
+
+  savePatients(patients);
+  closeModal();
+  renderAll();
+}
+
+// ================================================================
+// 删除
+// ================================================================
+function deletePatient(id) {
+  if (!confirm('确定要删除该患者档案吗？此操作不可撤销。')) return;
+  let patients = getPatients().filter(p => p.id !== id);
+  savePatients(patients);
+  renderAll();
+  showToast('已删除患者档案');
+}
+
+// ================================================================
+// 详情视图
+// ================================================================
+function showDetail(id) {
+  const patients = getPatients();
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('detailView').dataset.patientId = id;
+  document.getElementById('detailTitle').textContent = p.name + ' 的档案';
+  document.getElementById('detailView').classList.add('active');
+  document.getElementById('toolbarSection').style.display = 'none';
+  document.getElementById('patientList').style.display = 'none';
+
+  const fields = [
+    { label: '姓名', val: p.name, full: false },
+    { label: '性别', val: p.gender, full: false },
+    { label: '年龄', val: p.age + ' 岁', full: false },
+    { label: '身份证号', val: p.idcard || '未填写', full: false },
+    { label: '出生日期', val: p.birthday || '未填写', full: false },
+    { label: '手机号', val: p.phone, full: false },
+    { label: '建档日期', val: p.createDate, full: false },
+    { label: '主诉', val: p.chiefComplaint || '未填写', full: true },
+    { label: '现病史', val: p.presentIllness || '未填写', full: true },
+    { label: '主要既往史', val: p.pastHistory || '未填写', full: true },
+    { label: '体检颈部情况', val: p.neckExam || '未填写', full: true },
+    { label: 'B超检查描述', val: p.ultrasoundDesc || '未填写', full: true },
+    { label: 'B超诊断', val: p.ultrasoundDiag || '未填写', full: true },
+    { label: '临床诊断', val: p.clinicalDiag || '未填写', full: true },
+    { label: '诊治建议', val: p.treatmentPlan || '未填写', full: true },
+    { label: '随访时间', val: p.followupDate || '未安排', full: false },
+    { label: '主管医助', val: p.assistant || '未指定', full: false },
+    { label: '主管医生', val: p.doctor || '未指定', full: false },
+  ];
+
+  let html = '<div class="detail-grid">';
+  fields.forEach(f => {
+    html += '<div class="detail-field' + (f.full ? ' full-width' : '') + '">';
+    html += '<div class="label">' + f.label + '</div>';
+    html += '<div class="value">' + f.val + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<div style="margin-top:16px;text-align:right">';
+  html += '<button class="btn-danger btn-sm" onclick="deletePatient('' + p.id + '')">🗑️ 删除</button>';
+  html += '</div>';
+  document.getElementById('detailBody').innerHTML = html;
+}
+
+function closeDetail() {
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('detailView').dataset.patientId = '';
+  document.getElementById('toolbarSection').style.display = 'flex';
+  document.getElementById('patientList').style.display = 'block';
+}
+
+// ================================================================
+// 列表渲染
+// ================================================================
+function renderList() {
+  const patients = getPatients();
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  let filtered = patients;
+  if (keyword) {
+    filtered = patients.filter(p =>
+      (p.name && p.name.toLowerCase().includes(keyword)) ||
+      (p.idcard && p.idcard.includes(keyword)) ||
+      (p.phone && p.phone.includes(keyword))
+    );
+  }
+
+  const container = document.getElementById('patientList');
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>${patients.length === 0 ? '暂无患者档案，点击右上角"新增患者"开始录入' : '未找到匹配的患者'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '<div class="list-header">';
+  html += '<span>姓名</span><span>性别/年龄</span><span>手机号</span><span>诊断</span><span>随访时间</span><span>操作</span>';
+  html += '</div>';
+
+  filtered.forEach(p => {
+    const fu = followupStatus(p.followupDate);
+    let fuClass = 'followup';
+    let fuText = p.followupDate || '—';
+    if (fu === 'overdue') { fuClass += ' overdue'; fuText = '⚠ 已逾期'; }
+    else if (fu === 'today') { fuClass += ' today'; fuText = '🔔 今日'; }
+    else if (fu === 'soon') { fuText = '📅 ' + p.followupDate; }
+
+    html += '<div class="list-item" onclick="showDetail('' + p.id + '')">';
+    html += '<div><span class="name">' + (p.name || '未命名') + '</span></div>';
+    html += '<div>' + (p.gender || '') + ' ' + (p.age || '') + '岁</div>';
+    html += '<div>' + (p.phone || '—') + '</div>';
+    html += '<div style="font-size:0.82rem;color:var(--text-secondary)">' + ((p.clinicalDiag || p.ultrasoundDiag || '').slice(0,10) + ((p.clinicalDiag||p.ultrasoundDiag||'').length>10?'…':'')) + '</div>';
+    html += '<div><span class="' + fuClass + '">' + fuText + '</span></div>';
+    html += '<div class="actions" onclick="event.stopPropagation()">';
+    html += '<button class="btn-primary btn-sm" onclick="openEdit('' + p.id + '')">✏️</button>';
+    html += '<button class="btn-danger btn-sm" onclick="deletePatient('' + p.id + '')">🗑️</button>';
+    html += '</div>';
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ================================================================
+// 统计
+// ================================================================
+function renderStats() {
+  const patients = getPatients();
+  const total = patients.length;
+  const overdue = patients.filter(p => followupStatus(p.followupDate) === 'overdue').length;
+  const today = patients.filter(p => followupStatus(p.followupDate) === 'today').length;
+  const soon = patients.filter(p => followupStatus(p.followupDate) === 'soon').length;
+
+  const bar = document.getElementById('statsBar');
+  bar.innerHTML = `
+    <div class="stat-card"><div class="num">${total}</div><div class="label">总患者数</div></div>
+    <div class="stat-card ${overdue > 0 ? 'danger' : ''}"><div class="num">${overdue}</div><div class="label">逾期随访</div></div>
+    <div class="stat-card ${today > 0 ? 'warning' : ''}"><div class="num">${today}</div><div class="label">今日随访</div></div>
+    <div class="stat-card"><div class="num">${soon}</div><div class="label">7日内随访</div></div>
+  `;
+}
+
+// ================================================================
+// 数据导入导出
+// ================================================================
+function exportCSV() {
+  const patients = getPatients();
+  if (patients.length === 0) { showToast('没有数据可导出', 'error'); return; }
+
+  const fields = ['name','gender','age','idcard','phone','birthday','chiefComplaint','presentIllness',
+    'pastHistory','neckExam','ultrasoundDesc','ultrasoundDiag','clinicalDiag','treatmentPlan',
+    'followupDate','assistant','doctor','createDate'];
+  const headers = ['姓名','性别','年龄','身份证号','手机号','出生日期','主诉','现病史',
+    '主要既往史','体检颈部情况','B超检查描述','B超诊断','临床诊断','诊治建议',
+    '随访时间','主管医助','主管医生','建档日期'];
+
+  let csv = '\ufeff' + headers.join(',') + '\n';
+  patients.forEach(p => {
+    const row = fields.map(f => {
+      const val = (p[f] || '').toString();
+      return '"' + val.replace(/"/g, '""') + '"';
+    });
+    csv += row.join(',') + '\n';
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '甲状腺结节患者数据_' + todayStr() + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV导出成功');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) { showToast('无效的数据格式', 'error'); return; }
+      const existing = getPatients();
+      const merged = data.concat(existing);
+      savePatients(merged);
+      renderAll();
+      showToast('成功导入 ' + data.length + ' 条记录');
+    } catch(err) {
+      showToast('导入失败：' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ================================================================
+// 键盘快捷键
+// ================================================================
+document.addEventListener('keydown', function(e) {
+  const modal = document.getElementById('formModal');
+  if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && modal.classList.contains('active')) {
+    e.preventDefault();
+    savePatient();
+  }
+});
+
+// ================================================================
+// 总渲染
+// ================================================================
+function renderAll() {
+  renderStats();
+  renderList();
+}
+
+// 身份证自动解析 (全局暴露)
+window.parseIDCard = function() {
+  parseIDCardFromForm();
+};
+
+// ================================================================
+// 启动
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+  // 确保示例数据（首次使用时）
+  if (getPatients().length === 0) {
+    const samples = [
+      {
+        id: generateId(),
+        name: '张明霞', gender: '女', age: 45, idcard: '110101198001010022',
+        birthday: '1980-01-01', phone: '13800138001',
+        chiefComplaint: '体检发现甲状腺结节1周',
+        presentIllness: '患者1周前于体检中心行颈部B超检查发现甲状腺右叶结节，大小约1.2cm×0.8cm，无颈部不适、吞咽困难、声音嘶哑等伴随症状。',
+        pastHistory: '否认高血压、糖尿病病史。否认手术外伤史。否认放射线接触史。',
+        neckExam: '颈部对称，甲状腺无肿大，右叶可触及一约1.5cm结节，质中，活动度可，无压痛。颈部淋巴结未及肿大。',
+        ultrasoundDesc: '甲状腺右叶中部见一低回声结节，大小约1.2cm×0.8cm，形态规则，边界清晰，内部回声均匀，未见明显钙化灶。CDFI：结节周边可见环状血流信号。TI-RADS 3级。',
+        ultrasoundDiag: '甲状腺右叶结节（TI-RADS 3级，良性可能大）',
+        clinicalDiag: '甲状腺结节（右叶，TI-RADS 3级）',
+        treatmentPlan: '建议定期随访，每6-12个月复查甲状腺B超；注意避免过度碘摄入。',
+        followupDate: '2026-12-01', assistant: '王丽', doctor: '李建国',
+        createDate: '2026-06-01', updateDate: '2026-06-01'
+      },
+      {
+        id: generateId(),
+        name: '陈伟', gender: '男', age: 52, idcard: '310101197405150033',
+        birthday: '1974-05-15', phone: '13900139002',
+        chiefComplaint: '颈部不适伴吞咽异物感2月',
+        presentIllness: '患者近2月自觉颈部不适，吞咽时有异物感。无疼痛、无声音嘶哑。近期体重无明显变化。',
+        pastHistory: '高血压病史5年，口服硝苯地平控制可。无糖尿病史。',
+        neckExam: '颈部无畸形，甲状腺左叶可触及一约2cm结节，质硬，活动度尚可，无压痛。',
+        ultrasoundDesc: '甲状腺左叶下极见一低回声结节，大小约2.1cm×1.5cm×1.3cm，形态欠规则，边界欠清晰，内部回声不均匀，可见点状强回声（微钙化）。CDFI：结节内部及周边均见丰富血流信号。TI-RADS 4a级。',
+        ultrasoundDiag: '甲状腺左叶结节（TI-RADS 4a级，建议穿刺活检）',
+        clinicalDiag: '甲状腺结节（左叶，TI-RADS 4a级），性质待定',
+        treatmentPlan: '建议行甲状腺细针穿刺活检（FNA）进一步明确性质。如为恶性，建议手术切除。',
+        followupDate: '2026-06-10', assistant: '王丽', doctor: '李建国',
+        createDate: '2026-05-20', updateDate: '2026-05-28'
+      },
+      {
+        id: generateId(),
+        name: '刘晓芳', gender: '女', age: 35, idcard: '440301199103150044',
+        birthday: '1991-03-15', phone: '13700137003',
+        chiefComplaint: '体检发现甲状腺多发结节',
+        presentIllness: '患者单位体检B超发现甲状腺双侧叶多发结节，最大者位于右叶，约0.6cm×0.5cm。无任何自觉症状。',
+        pastHistory: '体健，否认慢性病史。甲状腺癌家族史：母亲有甲状腺乳头状癌病史。',
+        neckExam: '颈部未见异常，甲状腺未及明显肿大，未及明确结节。',
+        ultrasoundDesc: '甲状腺双侧叶见多个低回声结节，最大位于右叶中上部，大小约0.6cm×0.5cm，形态规则，边界清晰。另见左叶一小结节约0.4cm×0.3cm，TI-RADS 2级。',
+        ultrasoundDiag: '甲状腺多发结节（TI-RADS 2-3级）',
+        clinicalDiag: '甲状腺多发结节，建议定期随访',
+        treatmentPlan: '患者有甲状腺癌家族史，建议每6个月复查甲状腺B超及甲状腺功能。',
+        followupDate: '2026-06-03', assistant: '张华', doctor: '王明',
+        createDate: '2026-05-15', updateDate: '2026-05-15'
+      }
+    ];
+    savePatients(samples);
+  }
+  renderAll();
+});
+</script>
+</body>
+</html>
