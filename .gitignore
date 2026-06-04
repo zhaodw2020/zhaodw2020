@@ -1,0 +1,30 @@
+# Claude 分支：忽略 Codex 工作树
+/.codex/
+
+# 忽略 workspace 内容（文件保留在磁盘上，但不提交到 git）
+workspace/*
+!workspace/AGENTS.md
+
+# 忽略二进制文件
+*.pdf
+*.docx
+*.pptx
+*.pages
+*.bmp
+*.tif
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.ico
+*.exe
+*.dll
+*.so
+*.dylib
+*.ds_store
+
+# 虚拟环境和系统文件
+.venv/
+.DS_Store
+*.swp
+*.swo
